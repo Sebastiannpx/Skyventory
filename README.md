@@ -71,10 +71,32 @@ npm test
 
 ---
 
-## 5. Estado Actual: Fase 1 (Completada)
+## 5. Matriz de Planes e Inferencia Neuronal Local
+La plataforma está diseñada para admitir inferencia local escalonada según el plan seleccionado:
+
+| Plan | Capacidad Neuronal Base | Inferencia Local |
+| :--- | :--- | :--- |
+| **Gratis** | **1k neuronas** (~1,024 unidades) | Detección básica de anomalías y tendencias en cualquier CPU. |
+| **Plus** | **4k neuronas** (~4,096 unidades) | Correlaciones multivariable y análisis de patrones. |
+| **Pro** | **8k neuronas** (~8,192 unidades) | Modelado no lineal avanzado y proyecciones de demanda. |
+| **Ultra** | **16k neuronas** (~16,384 unidades) | Red neuronal profunda de alta capacidad analítica. |
+
+---
+
+## 6. Estado Actual de Desarrollo
+
+### Fase 1: Arquitectura Base y Entorno Seguro (Completada)
 - [x] Repositorio Git inicializado con `.gitignore` exhaustivo.
 - [x] Estructura modular de carpetas creada.
 - [x] Ventana de Electron funcional con aislamiento estricto y sandbox.
 - [x] Puente seguro IPC implementado vía `navaAPI` en preload.
-- [x] Interfaz inicial con Content Security Policy (CSP) y diagnóstico en tiempo real.
-- [x] Pruebas automatizadas de arquitectura y seguridad pasando con éxito.
+- [x] Content Security Policy (CSP) activa en la interfaz.
+
+### Fase 2: Motor de Módulos Dinámicos y Persistencia SQLite (Completada)
+- [x] Integración de SQLite nativo (`node:sqlite DatabaseSync`) con WAL mode y claves foráneas.
+- [x] Sistema de migraciones versionado (`_migrations`, `_modules`, `_fields`, `_records`, `_relationships`).
+- [x] Validación estricta y coerción de tipos (`text`, `integer`, `decimal`, `date`, `boolean`, `money`, `relation`).
+- [x] Relaciones indexadas entre registros de distintos módulos (1:N, N:M).
+- [x] Canales IPC seguros para creación y consulta de módulos y registros.
+- [x] Interfaz con visualización de módulos dinámicos y generación de casos de prueba.
+- [x] Suite de 11 pruebas automatizadas pasando al 100%.

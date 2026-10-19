@@ -11,5 +11,19 @@ const { contextBridge, ipcRenderer } = require('electron');
  */
 
 contextBridge.exposeInMainWorld('navaAPI', {
-  getSystemInfo: () => ipcRenderer.invoke('app:get-system-info')
+  getSystemInfo: () => ipcRenderer.invoke('app:get-system-info'),
+  
+  // Módulos Dinámicos
+  modules: {
+    list: () => ipcRenderer.invoke('modules:list'),
+    create: (moduleDef, fields) => ipcRenderer.invoke('modules:create', { moduleDef, fields }),
+    get: (moduleId) => ipcRenderer.invoke('modules:get', moduleId)
+  },
+
+  // Registros y Relaciones
+  records: {
+    list: (moduleId, options = {}) => ipcRenderer.invoke('records:list', { moduleId, ...options }),
+    create: (moduleId, data) => ipcRenderer.invoke('records:create', { moduleId, data }),
+    getRelated: (recordId) => ipcRenderer.invoke('records:get-related', recordId)
+  }
 });

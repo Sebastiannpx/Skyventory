@@ -11,29 +11,45 @@ const path = require('node:path');
  * 3. Enrutamiento controlado de eventos IPC (Inter-Process Communication).
  */
 
+const { DatabaseManager } = require('../database/index');
+const { ModuleService } = require('../core/moduleService');
+const { RecordService } = require('../core/recordService');
+
 let mainWindow = null;
+let dbManager = null;
+let moduleService = null;
+let recordService = null;
+
+function initDatabase() {
+  // En producción y desarrollo se usa la carpeta de datos de usuario de Windows (AppData)
+  const userDataPath = app.getPath('userData');
+  const dbPath = path.join(userDataPath, 'project_core_data.sqlite');
+  
+  dbManager = new DatabaseManager(dbPath);
+  dbManager.connect();
+  moduleService = new ModuleService(dbManager);
+  recordService = new RecordService(dbManager, moduleService);
+}
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 1080,
-    height: 720,
-    minWidth: 800,
-    minHeight: 600,
+    width: 1180,
+    height: 780,
+    minWidth: 850,
+    minHeight: 620,
     title: 'Nava Lab - Project Core',
-    backgroundColor: '#0f172a', // Slate 900 para arranque suave
-    show: false, // Oculta hasta que el HTML termine de renderizar
+    backgroundColor: '#0f172a', // Slate 900
+    show: false,
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.js'),
-      contextIsolation: true,  // Aislamiento de contexto obligatorio
-      nodeIntegration: false,   // Prohibido acceso directo a Node en renderer
-      sandbox: true             // Sandbox del navegador activo
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true
     }
   });
 
-  // Cargar la interfaz de usuario inicial
   mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
 
-  // Mostrar la ventana únicamente cuando esté lista para evitar destellos blancos
   mainWindow.once('ready-to-show', () => {
     mainWindow.show();
 
@@ -54,7 +70,7 @@ function createWindow() {
 
 // Configuración de manejadores IPC seguros
 function registerIpcHandlers() {
-  // Manejador de prueba para verificar enlace bidireccional seguro
+  // 1. Diagnóstico de Sistema
   ipcMain.handle('app:get-system-info', async () => {
     return {
       appName: 'Project Core',
@@ -64,13 +80,41 @@ function registerIpcHandlers() {
       nodeVersion: process.versions.node,
       chromeVersion: process.versions.chrome,
       platform: process.platform,
-      arch: process.arch
+      arch: process.arch,
+      databasePath: dbManager ? dbManager.dbPath : ':memory:'
     };
+  });
+
+  // 2. Módulos Dinámicos
+  ipcMain.handle('modules:list', async () => {
+    return moduleService.listModules();
+  });
+
+  ipcMain.handle('modules:create', async (_event, { moduleDef, fields }) => {
+    return moduleService.createModule(moduleDef, fields);
+  });
+
+  ipcMain.handle('modules:get', async (_event, moduleId) => {
+    return moduleService.getModuleById(moduleId);
+  });
+
+  // 3. Registros de Datos
+  ipcMain.handle('records:list', async (_event, { moduleId, limit, offset }) => {
+    return recordService.listRecords(moduleId, { limit, offset });
+  });
+
+  ipcMain.handle('records:create', async (_event, { moduleId, data }) => {
+    return recordService.createRecord(moduleId, data);
+  });
+
+  ipcMain.handle('records:get-related', async (_event, recordId) => {
+    return recordService.getRelatedRecords(recordId);
   });
 }
 
 // Ciclo de vida de la aplicación
 app.whenReady().then(() => {
+  initDatabase();
   registerIpcHandlers();
   createWindow();
 

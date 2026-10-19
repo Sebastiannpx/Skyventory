@@ -36,39 +36,44 @@
           <div class="info-card">
             <div class="info-card-header">
               <span class="info-icon">🛡️</span>
-              <span class="info-label">Aislamiento de Contexto</span>
+              <span class="info-label">Seguridad y Aislamiento</span>
             </div>
             <div class="info-value" id="isolation-status">Verificando...</div>
-            <p class="info-detail">Renderizado desacoplado de APIs de Node.js.</p>
+            <p class="info-detail">Renderizado aislado de APIs del sistema.</p>
           </div>
 
           <div class="info-card">
             <div class="info-card-header">
-              <span class="info-icon">⚡</span>
-              <span class="info-label">Puente IPC</span>
+              <span class="info-icon">🗄️</span>
+              <span class="info-label">Base de Datos SQLite</span>
             </div>
-            <div class="info-value" id="ipc-status">Conectando...</div>
-            <p class="info-detail">Canal seguro mediante <code>contextBridge</code>.</p>
+            <div class="info-value" id="database-status">Conectando...</div>
+            <p class="info-detail" id="database-detail">SQLite Nativo WAL Activo</p>
           </div>
 
           <div class="info-card">
             <div class="info-card-header">
-              <span class="info-icon">💻</span>
-              <span class="info-label">Plataforma / Motor</span>
+              <span class="info-icon">🧠</span>
+              <span class="info-label">Preparación IA</span>
             </div>
-            <div class="info-value" id="platform-status">Cargando...</div>
-            <p class="info-detail" id="versions-detail">Electron / Chromium / Node</p>
+            <div class="info-value active">Listo (1k - 16k)</div>
+            <p class="info-detail">Esquema tipado para auto-entrenamiento.</p>
           </div>
         </div>
 
-        <!-- Panel de siguientes pasos -->
-        <div class="roadmap-preview">
-          <h3>Próxima Fase: Persistencia y Motor de Metadatos</h3>
-          <ul>
-            <li>Diseño del esquema de metadatos dinámicos en SQLite local.</li>
-            <li>Sistema de migraciones y validación de tipos de campo.</li>
-            <li>Gestor de módulos y relaciones sin SQL injection.</li>
-          </ul>
+        <!-- Sección de Módulos Dinámicos -->
+        <div class="modules-section">
+          <div class="modules-header">
+            <div>
+              <h3 class="section-title">Módulos Configurables Activos</h3>
+              <p class="section-subtitle">Estructuras creadas dinámicamente sin tocar código.</p>
+            </div>
+            <button id="btn-seed-demo" class="btn-primary">+ Crear Módulos de Prueba</button>
+          </div>
+
+          <div id="modules-container" class="modules-list">
+            <div class="empty-state">Cargando módulos...</div>
+          </div>
         </div>
       </section>
     </main>

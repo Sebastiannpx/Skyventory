@@ -1,0 +1,149 @@
+const { DatabaseSync } = require('node:sqlite');
+const path = require('node:path');
+const fs = require('node:fs');
+
+/**
+ * Project Core - Inicialización de SQLite y Migraciones
+ * Estudio: Nava Lab
+ */
+
+const MIGRATIONS = [
+  {
+    version: 1,
+    name: 'initial_schema',
+    up: (db) => {
+      // 1. Tabla de Control de Migraciones
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS _migrations (
+          version INTEGER PRIMARY KEY,
+          name TEXT NOT NULL,
+          applied_at TEXT NOT NULL
+        );
+      `);
+
+      // 2. Tabla de Metadatos de Módulos
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS _modules (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          slug TEXT UNIQUE NOT NULL,
+          description TEXT,
+          icon TEXT DEFAULT 'box',
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+      `);
+
+      // 3. Tabla de Metadatos de Campos por Módulo
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS _fields (
+          id TEXT PRIMARY KEY,
+          module_id TEXT NOT NULL,
+          name TEXT NOT NULL,
+          key TEXT NOT NULL,
+          type TEXT NOT NULL,
+          required INTEGER DEFAULT 0,
+          default_value TEXT,
+          target_module_id TEXT,
+          options_json TEXT,
+          created_at TEXT NOT NULL,
+          FOREIGN KEY (module_id) REFERENCES _modules (id) ON DELETE CASCADE,
+          UNIQUE (module_id, key)
+        );
+      `);
+
+      // 4. Tabla de Registros de Datos
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS _records (
+          id TEXT PRIMARY KEY,
+          module_id TEXT NOT NULL,
+          data_json TEXT NOT NULL,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
+          FOREIGN KEY (module_id) REFERENCES _modules (id) ON DELETE CASCADE
+        );
+        CREATE INDEX IF NOT EXISTS idx_records_module ON _records (module_id);
+        CREATE INDEX IF NOT EXISTS idx_records_created ON _records (created_at);
+      `);
+
+      // 5. Tabla de Relaciones Directas entre Registros
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS _relationships (
+          id TEXT PRIMARY KEY,
+          source_module_id TEXT NOT NULL,
+          source_record_id TEXT NOT NULL,
+          target_module_id TEXT NOT NULL,
+          target_record_id TEXT NOT NULL,
+          field_id TEXT,
+          created_at TEXT NOT NULL,
+          FOREIGN KEY (source_record_id) REFERENCES _records (id) ON DELETE CASCADE,
+          FOREIGN KEY (target_record_id) REFERENCES _records (id) ON DELETE CASCADE
+        );
+        CREATE INDEX IF NOT EXISTS idx_rel_source ON _relationships (source_module_id, source_record_id);
+        CREATE INDEX IF NOT EXISTS idx_rel_target ON _relationships (target_module_id, target_record_id);
+      `);
+    }
+  }
+];
+
+class DatabaseManager {
+  constructor(dbPath = null) {
+    // Si no se especifica ruta, usa memoria para pruebas, o la ruta de datos estándar
+    this.dbPath = dbPath || ':memory:';
+    this.db = null;
+  }
+
+  connect() {
+    if (this.db) return this.db;
+
+    if (this.dbPath !== ':memory:') {
+      const dir = path.dirname(this.dbPath);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+    }
+
+    this.db = new DatabaseSync(this.dbPath);
+    // Habilitar claves foráneas y modo WAL para máximo rendimiento en disco
+    this.db.exec('PRAGMA foreign_keys = ON;');
+    if (this.dbPath !== ':memory:') {
+      this.db.exec('PRAGMA journal_mode = WAL;');
+    }
+
+    this.runMigrations();
+    return this.db;
+  }
+
+  runMigrations() {
+    this.db.exec(`
+      CREATE TABLE IF NOT EXISTS _migrations (
+        version INTEGER PRIMARY KEY,
+        name TEXT NOT NULL,
+        applied_at TEXT NOT NULL
+      );
+    `);
+
+    const appliedRows = this.db.prepare('SELECT version FROM _migrations').all();
+    const appliedVersions = new Set(appliedRows.map((r) => r.version));
+
+    for (const migration of MIGRATIONS) {
+      if (!appliedVersions.has(migration.version)) {
+        migration.up(this.db);
+        const stmt = this.db.prepare('INSERT INTO _migrations (version, name, applied_at) VALUES (?, ?, ?)');
+        stmt.run(migration.version, migration.name, new Date().toISOString());
+      }
+    }
+  }
+
+  close() {
+    if (this.db) {
+      this.db.close();
+      this.db = null;
+    }
+  }
+}
+
+module.exports = {
+  DatabaseManager,
+  MIGRATIONS
+};
