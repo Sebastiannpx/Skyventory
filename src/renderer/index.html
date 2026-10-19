@@ -2,87 +2,212 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <!-- Content Security Policy: Solo recursos locales sin scripts inline arbitrarios -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Project Core - Nava Lab</title>
   <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
-  <div class="app-layout">
-    <!-- Barra superior de estado / Cabecera -->
-    <header class="app-header">
-      <div class="brand">
-        <span class="brand-badge">NAVA LAB</span>
-        <h1 class="brand-title">Project Core</h1>
+  <div class="workspace-layout">
+    
+    <!-- SIDEBAR LATERAL -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-badge-box">NL</div>
+        <div class="brand-text">
+          <span class="brand-company">NAVA LAB</span>
+          <span class="brand-product">Project Core</span>
+        </div>
       </div>
-      <div class="status-indicator">
-        <span class="status-dot"></span>
-        <span class="status-text">Local-First Activo</span>
+
+      <!-- Selector de Plan / Nivel Neuronal -->
+      <div class="tier-selector-box">
+        <div class="tier-label">NIVEL ACTIVO</div>
+        <select id="select-plan-tier" class="tier-select">
+          <option value="gratis">Gratis (1k Neuronas)</option>
+          <option value="plus">Plus (4k Neuronas)</option>
+          <option value="pro">Pro (8k Neuronas)</option>
+          <option value="ultra">Ultra (16k Neuronas)</option>
+        </select>
       </div>
-    </header>
 
-    <!-- Contenido principal -->
-    <main class="app-main">
-      <section class="hero-card">
-        <div class="hero-badge">Fase 1: Arquitectura Base y Entorno Seguro</div>
-        <h2 class="hero-title">Plataforma de Escritorio Modular</h2>
-        <p class="hero-description">
-          Bienvenido a la base técnica de <strong>Project Core</strong>. Esta aplicación está operando en un entorno local seguro, con aislamiento estricto de procesos y lista para recibir el motor de módulos dinámicos y persistencia SQLite.
-        </p>
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">ESPACIOS DE TRABAJO</div>
+        <ul id="sidebar-modules-list" class="sidebar-menu">
+          <!-- Se inyecta dinámicamente con los módulos creados -->
+          <li class="menu-item loading">Cargando módulos...</li>
+        </ul>
 
-        <!-- Tarjetas de diagnóstico de seguridad y entorno -->
-        <div class="info-grid">
-          <div class="info-card">
-            <div class="info-card-header">
-              <span class="info-icon">🛡️</span>
-              <span class="info-label">Seguridad y Aislamiento</span>
+        <button id="btn-open-create-module" class="btn-sidebar-action">
+          <span>+</span> Nuevo Módulo
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="db-status-pill">
+          <span class="status-indicator-dot"></span>
+          <span>SQLite Local Activo</span>
+        </div>
+        <div class="app-version-label" id="sidebar-version">v0.1.0</div>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="main-content">
+      
+      <!-- TOPBAR / CABECERA -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="module-title-wrapper">
+            <span id="current-module-icon" class="current-module-icon">📦</span>
+            <div>
+              <h1 id="current-module-name" class="current-module-name">Cargando...</h1>
+              <p id="current-module-desc" class="current-module-desc">Gestión y control de registros</p>
             </div>
-            <div class="info-value" id="isolation-status">Verificando...</div>
-            <p class="info-detail">Renderizado aislado de APIs del sistema.</p>
-          </div>
-
-          <div class="info-card">
-            <div class="info-card-header">
-              <span class="info-icon">🗄️</span>
-              <span class="info-label">Base de Datos SQLite</span>
-            </div>
-            <div class="info-value" id="database-status">Conectando...</div>
-            <p class="info-detail" id="database-detail">SQLite Nativo WAL Activo</p>
-          </div>
-
-          <div class="info-card">
-            <div class="info-card-header">
-              <span class="info-icon">🧠</span>
-              <span class="info-label">Preparación IA</span>
-            </div>
-            <div class="info-value active">Listo (1k - 16k)</div>
-            <p class="info-detail">Esquema tipado para auto-entrenamiento.</p>
           </div>
         </div>
 
-        <!-- Sección de Módulos Dinámicos -->
-        <div class="modules-section">
-          <div class="modules-header">
-            <div>
-              <h3 class="section-title">Módulos Configurables Activos</h3>
-              <p class="section-subtitle">Estructuras creadas dinámicamente sin tocar código.</p>
-            </div>
-            <button id="btn-seed-demo" class="btn-primary">+ Crear Módulos de Prueba</button>
+        <div class="topbar-right">
+          <!-- Búsqueda rápida -->
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="input-search" placeholder="Buscar registros..." autocomplete="off">
           </div>
 
-          <div id="modules-container" class="modules-list">
-            <div class="empty-state">Cargando módulos...</div>
+          <!-- Botón nuevo registro -->
+          <button id="btn-open-create-record" class="btn-primary">
+            + Nuevo Registro
+          </button>
+        </div>
+      </header>
+
+      <!-- BARRA DE PESTAÑAS (VISTAS) -->
+      <div class="views-bar">
+        <button id="tab-records" class="tab-btn active">Registros y Datos</button>
+        <button id="tab-analytics" class="tab-btn">Estadísticas y Métricas 📊</button>
+      </div>
+
+      <!-- VISTA 1: TABLA DE DATOS -->
+      <section id="view-records" class="view-panel active">
+        <!-- Barra de métricas rápidas superiores -->
+        <div id="kpi-cards-container" class="kpi-grid">
+          <!-- Se inyecta con tarjetas resumen -->
+        </div>
+
+        <!-- Contenedor de la Tabla -->
+        <div class="table-card">
+          <div class="table-container">
+            <table id="records-table" class="data-table">
+              <thead id="table-head">
+                <!-- Columnas dinámicas -->
+              </thead>
+              <tbody id="table-body">
+                <!-- Filas de datos -->
+              </tbody>
+            </table>
+          </div>
+          <div id="table-empty-state" class="table-empty-state" style="display: none;">
+            <div class="empty-icon">📂</div>
+            <h3>No hay registros en este módulo</h3>
+            <p>Comienza añadiendo tu primer elemento con el botón "+ Nuevo Registro".</p>
+          </div>
+          <div class="table-footer">
+            <span id="records-counter">Mostrando 0 registros</span>
           </div>
         </div>
       </section>
-    </main>
 
-    <!-- Pie de ventana -->
-    <footer class="app-footer">
-      <span>Nava Lab &bull; Arquitectura Local-First</span>
-      <span id="footer-version">v0.1.0</span>
-    </footer>
+      <!-- VISTA 2: ANALÍTICA Y ESTADÍSTICAS -->
+      <section id="view-analytics" class="view-panel">
+        <div class="analytics-card">
+          <div class="analytics-header">
+            <div>
+              <h2 class="analytics-title">Análisis Estadístico Determinista</h2>
+              <p class="analytics-subtitle">Cálculos matemáticos exactos sobre los datos numéricos y monetarios del módulo.</p>
+            </div>
+            <div class="analytics-actions">
+              <label for="select-analytics-field">Campo a analizar:</label>
+              <select id="select-analytics-field" class="field-select"></select>
+            </div>
+          </div>
+
+          <div id="analytics-results" class="analytics-body">
+            <!-- Tarjetas de métricas estadísticas -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL: CREAR MÓDULO NUEVO -->
+  <div id="modal-create-module" class="modal-backdrop">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h2 class="modal-title">Configurar Nuevo Módulo</h2>
+        <button class="modal-close" id="btn-close-modal-module">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="input-mod-name">Nombre del Módulo *</label>
+          <input type="text" id="input-mod-name" placeholder="Ej. Inventario de Joyas, Proveedores, Ventas..." required>
+        </div>
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="input-mod-desc">Descripción</label>
+            <input type="text" id="input-mod-desc" placeholder="Breve resumen del propósito de este módulo">
+          </div>
+          <div class="form-group width-sm">
+            <label for="select-mod-icon">Ícono</label>
+            <select id="select-mod-icon">
+              <option value="box">📦 General / Stock</option>
+              <option value="gem">💎 Joyas / Metales</option>
+              <option value="dumbbell">🏋️ Gimnasio</option>
+              <option value="cart">🛒 Ventas / Facturas</option>
+              <option value="users">👥 Clientes</option>
+              <option value="truck">🚚 Proveedores</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-builder-section">
+          <div class="field-builder-header">
+            <div>
+              <h3>Definición de Campos Tipados</h3>
+              <p>Establece las columnas que compondrán este módulo.</p>
+            </div>
+            <button type="button" id="btn-add-field-row" class="btn-secondary">+ Agregar Campo</button>
+          </div>
+          
+          <div id="fields-builder-list" class="fields-builder-list">
+            <!-- Filas de campos creados dinámicamente -->
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-ghost" id="btn-cancel-modal-module">Cancelar</button>
+        <button type="button" class="btn-primary" id="btn-save-module">Crear Módulo en SQLite</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CREAR REGISTRO -->
+  <div id="modal-create-record" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="record-modal-title">Nuevo Registro</h2>
+        <button class="modal-close" id="btn-close-modal-record">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-dynamic-record" class="dynamic-form">
+          <!-- Los campos del formulario se generan automáticamente según los tipos de campo del módulo -->
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-ghost" id="btn-cancel-modal-record">Cancelar</button>
+        <button type="button" class="btn-primary" id="btn-save-record">Guardar Registro</button>
+      </div>
+    </div>
   </div>
 
   <script src="js/app.js"></script>
