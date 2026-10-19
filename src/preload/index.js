@@ -25,5 +25,11 @@ contextBridge.exposeInMainWorld('navaAPI', {
     list: (moduleId, options = {}) => ipcRenderer.invoke('records:list', { moduleId, ...options }),
     create: (moduleId, data) => ipcRenderer.invoke('records:create', { moduleId, data }),
     getRelated: (recordId) => ipcRenderer.invoke('records:get-related', recordId)
+  },
+
+  // Analítica Determinista
+  analytics: {
+    getFieldStats: (moduleId, fieldKey) => ipcRenderer.invoke('analytics:field-stats', { moduleId, fieldKey }),
+    extractMatrix: (moduleId, numericKeys) => ipcRenderer.invoke('analytics:extract-matrix', { moduleId, numericKeys })
   }
 });

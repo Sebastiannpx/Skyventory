@@ -14,6 +14,7 @@ const path = require('node:path');
 const { DatabaseManager } = require('../database/index');
 const { ModuleService } = require('../core/moduleService');
 const { RecordService } = require('../core/recordService');
+const { AnalyticsService } = require('../analytics/index');
 
 let mainWindow = null;
 let dbManager = null;
@@ -109,6 +110,20 @@ function registerIpcHandlers() {
 
   ipcMain.handle('records:get-related', async (_event, recordId) => {
     return recordService.getRelatedRecords(recordId);
+  });
+
+  // 4. Analítica Determinista (Plan Gratis y Base IA)
+  ipcMain.handle('analytics:field-stats', async (_event, { moduleId, fieldKey }) => {
+    const records = recordService.listRecords(moduleId, { limit: 10000 });
+    const values = records.map((r) => r.data[fieldKey]).filter((v) => v !== undefined && v !== null);
+    const stats = AnalyticsService.computeDescriptiveStats(values);
+    const trend = AnalyticsService.computeLinearTrend(values);
+    return { fieldKey, stats, trend };
+  });
+
+  ipcMain.handle('analytics:extract-matrix', async (_event, { moduleId, numericKeys }) => {
+    const records = recordService.listRecords(moduleId, { limit: 10000 });
+    return AnalyticsService.extractFeatureMatrix(records, numericKeys);
   });
 }
 

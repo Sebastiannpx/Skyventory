@@ -299,8 +299,73 @@ body {
 
 .module-stats {
   display: flex;
-  gap: 16px;
+  align-items: center;
+  gap: 12px;
   font-size: 12px;
+}
+
+.btn-analyze {
+  background-color: var(--bg-surface-elevated);
+  color: var(--text-main);
+  border: 1px solid var(--border-highlight);
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-analyze:hover {
+  background-color: var(--brand-primary);
+  border-color: var(--brand-primary);
+}
+
+.stats-panel {
+  background-color: rgba(15, 23, 42, 0.7);
+  border: 1px solid var(--brand-primary);
+  border-top: none;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  padding: 16px;
+  margin-top: -6px;
+  margin-bottom: 8px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.stat-box {
+  background-color: var(--bg-app);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.stat-val {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.stat-val.trend-up {
+  color: var(--status-success);
+}
+
+.stat-val.trend-down {
+  color: var(--status-error);
 }
 
 .module-stat-pill {

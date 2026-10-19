@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     modulesContainer.innerHTML = modules.map((m) => `
-      <div class="module-card">
+      <div class="module-card" data-module-id="${m.id}" data-module-name="${m.name}">
         <div class="module-card-left">
           <div class="module-icon-badge">${m.icon === 'gem' ? '💎' : m.icon === 'dumbbell' ? '🏋️' : '📦'}</div>
           <div>
@@ -62,11 +62,85 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
         </div>
         <div class="module-stats">
-          <span class="module-stat-pill"><strong>${m.fieldCount}</strong> campos tipados</span>
+          <span class="module-stat-pill"><strong>${m.fieldCount}</strong> campos</span>
           <span class="module-stat-pill"><strong>${m.recordCount}</strong> registros</span>
+          <button class="btn-analyze" data-id="${m.id}">Analizar 📊</button>
         </div>
       </div>
+      <div id="stats-panel-${m.id}" class="stats-panel" style="display: none;"></div>
     `).join('');
+
+    // Eventos para analizar métricas
+    document.querySelectorAll('.btn-analyze').forEach((btn) => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const modId = btn.getAttribute('data-id');
+        const panel = document.getElementById(`stats-panel-${modId}`);
+
+        if (panel.style.display === 'block') {
+          panel.style.display = 'none';
+          btn.textContent = 'Analizar 📊';
+          return;
+        }
+
+        btn.textContent = 'Calculando...';
+        panel.style.display = 'block';
+        panel.innerHTML = '<div class="loading-stats">Calculando estadísticas deterministas...</div>';
+
+        try {
+          const modDetail = await window.navaAPI.modules.get(modId);
+          const numericFields = modDetail.fields.filter(
+            (f) => f.type === 'money' || f.type === 'decimal' || f.type === 'integer'
+          );
+
+          if (numericFields.length === 0) {
+            panel.innerHTML = '<div class="stats-empty">Este módulo no tiene campos numéricos para analizar.</div>';
+            btn.textContent = 'Ocultar ▲';
+            return;
+          }
+
+          // Tomar el primer campo numérico relevante
+          const targetField = numericFields[0];
+          const result = await window.navaAPI.analytics.getFieldStats(modId, targetField.key);
+          const { stats, trend } = result;
+
+          panel.innerHTML = `
+            <div class="stats-grid">
+              <div class="stat-box">
+                <span class="stat-label">Campo Analizado</span>
+                <span class="stat-val">${targetField.name}</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Total Suma</span>
+                <span class="stat-val">${stats.sum}</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Promedio (Media)</span>
+                <span class="stat-val">${stats.mean}</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Mediana</span>
+                <span class="stat-val">${stats.median}</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Desv. Estándar</span>
+                <span class="stat-val">${stats.stdDev}</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Tendencia Lineal</span>
+                <span class="stat-val ${trend.trendDirection === 'upward' ? 'trend-up' : trend.trendDirection === 'downward' ? 'trend-down' : ''}">
+                  ${trend.trendDirection === 'upward' ? '↗ Creciente' : trend.trendDirection === 'downward' ? '↘ Decreciente' : '→ Estable'} (${trend.growthRatePct}%)
+                </span>
+              </div>
+            </div>
+          `;
+          btn.textContent = 'Ocultar ▲';
+        } catch (err) {
+          panel.innerHTML = `<div class="stats-error">Error al calcular: ${err.message}</div>`;
+          btn.textContent = 'Analizar 📊';
+        }
+      });
+    });
   }
 
   // Botón para crear módulos de demostración (Joyería y Gimnasio)
