@@ -1,0 +1,16 @@
+{
+  "name": "project-core",
+  "version": "0.1.0",
+  "description": "Plataforma de escritorio modular, local-first y configurable de Nava Lab",
+  "main": "src/main/index.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/**/*.test.js"
+  },
+  "author": "Nava Lab",
+  "license": "UNLICENSED",
+  "private": true,
+  "devDependencies": {
+    "electron": "^44.9.0"
+  }
+}
