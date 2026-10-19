@@ -17,13 +17,15 @@ contextBridge.exposeInMainWorld('navaAPI', {
   modules: {
     list: () => ipcRenderer.invoke('modules:list'),
     create: (moduleDef, fields) => ipcRenderer.invoke('modules:create', { moduleDef, fields }),
-    get: (moduleId) => ipcRenderer.invoke('modules:get', moduleId)
+    get: (moduleId) => ipcRenderer.invoke('modules:get', moduleId),
+    delete: (moduleId) => ipcRenderer.invoke('modules:delete', moduleId)
   },
 
   // Registros y Relaciones
   records: {
     list: (moduleId, options = {}) => ipcRenderer.invoke('records:list', { moduleId, ...options }),
     create: (moduleId, data) => ipcRenderer.invoke('records:create', { moduleId, data }),
+    delete: (recordId) => ipcRenderer.invoke('records:delete', recordId),
     getRelated: (recordId) => ipcRenderer.invoke('records:get-related', recordId)
   },
 

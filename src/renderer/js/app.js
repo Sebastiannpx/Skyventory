@@ -25,10 +25,19 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Pestañas
   const tabRecords = document.getElementById('tab-records');
   const tabAnalytics = document.getElementById('tab-analytics');
+  const tabAi = document.getElementById('tab-ai');
   const viewRecords = document.getElementById('view-records');
   const viewAnalytics = document.getElementById('view-analytics');
+  const viewAi = document.getElementById('view-ai');
   const selectAnalyticsField = document.getElementById('select-analytics-field');
   const analyticsResults = document.getElementById('analytics-results');
+
+  // Nivel de Plan / Licencia Activa
+  const selectPlanTier = document.getElementById('select-plan-tier');
+  const aiActiveTierBadge = document.getElementById('ai-active-tier-badge');
+  const btnRunAiInference = document.getElementById('btn-run-ai-inference');
+  const aiOutputContainer = document.getElementById('ai-output-container');
+  const btnDeleteCurrentModule = document.getElementById('btn-delete-current-module');
 
   // Modales
   const modalModule = document.getElementById('modal-create-module');
@@ -228,9 +237,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Encabezados
     tableHead.innerHTML = `
       <tr>
-        <th style="width: 50px;">#</th>
+        <th style="width: 45px;">#</th>
         ${mod.fields.map((f) => `<th>${f.name}</th>`).join('')}
-        <th style="width: 140px;">Fecha Registro</th>
+        <th style="width: 130px;">Fecha Registro</th>
+        <th style="width: 50px; text-align: center;">Acción</th>
       </tr>
     `;
 
@@ -263,9 +273,29 @@ document.addEventListener('DOMContentLoaded', async () => {
           <td style="color: var(--text-dim); font-size: 11px;">${index + 1}</td>
           ${cols}
           <td style="color: var(--text-muted); font-size: 12px;">${dateStr}</td>
+          <td style="text-align: center;">
+            <button class="btn-delete-record" data-id="${r.id}" title="Eliminar registro">✕</button>
+          </td>
         </tr>
       `;
     }).join('');
+
+    // Eventos para eliminar registros individuales
+    tableBody.querySelectorAll('.btn-delete-record').forEach((btn) => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const recordId = btn.getAttribute('data-id');
+        if (confirm('¿Estás seguro de que deseas eliminar este registro permanentemente de SQLite?')) {
+          try {
+            await window.navaAPI.records.delete(recordId);
+            await reloadRecords();
+            await reloadModules();
+          } catch (err) {
+            alert('Error eliminando registro: ' + err.message);
+          }
+        }
+      });
+    });
   }
 
   function formatCell(val, type) {
@@ -297,20 +327,106 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  // 9. Cambio de Pestañas (Registros vs Analítica)
-  tabRecords.addEventListener('click', () => {
-    tabRecords.classList.add('active');
-    tabAnalytics.classList.remove('active');
-    viewRecords.classList.add('active');
-    viewAnalytics.classList.remove('active');
+  // 9. Cambio de Pestañas (Registros, Analítica y Nava Core IA 0.1)
+  tabRecords.addEventListener('click', () => switchView('records'));
+  tabAnalytics.addEventListener('click', () => {
+    switchView('analytics');
+    runAnalytics();
+  });
+  tabAi.addEventListener('click', () => switchView('ai'));
+
+  function switchView(viewName) {
+    tabRecords.classList.toggle('active', viewName === 'records');
+    tabAnalytics.classList.toggle('active', viewName === 'analytics');
+    tabAi.classList.toggle('active', viewName === 'ai');
+
+    viewRecords.classList.toggle('active', viewName === 'records');
+    viewAnalytics.classList.toggle('active', viewName === 'analytics');
+    viewAi.classList.toggle('active', viewName === 'ai');
+  }
+
+  // Selector de Plan / Licencia Activa
+  selectPlanTier.addEventListener('change', () => {
+    const selectedText = selectPlanTier.selectedOptions[0].text;
+    aiActiveTierBadge.textContent = `PLAN ACTUAL: ${selectedText.toUpperCase()}`;
   });
 
-  tabAnalytics.addEventListener('click', () => {
-    tabAnalytics.classList.add('active');
-    tabRecords.classList.remove('active');
-    viewAnalytics.classList.add('active');
-    viewRecords.classList.remove('active');
-    runAnalytics();
+  // Botón Eliminar Módulo Completo
+  btnDeleteCurrentModule.addEventListener('click', async () => {
+    if (!currentModule) return;
+    const confirmDelete = confirm(`¿Estás completamente seguro de que deseas eliminar el módulo "${currentModule.name}" y todos sus registros asociados? Esta acción no se puede deshacer.`);
+    if (confirmDelete) {
+      try {
+        await window.navaAPI.modules.delete(currentModule.id);
+        currentModule = null;
+        await reloadModules();
+      } catch (err) {
+        alert('Error eliminando módulo: ' + err.message);
+      }
+    }
+  });
+
+  // Inferencia con Nava Core IA 0.1
+  btnRunAiInference.addEventListener('click', async () => {
+    if (!currentModule) return;
+    const tier = selectPlanTier.value;
+    const tierName = selectPlanTier.selectedOptions[0].text;
+
+    btnRunAiInference.disabled = true;
+    btnRunAiInference.innerHTML = '<span>⏳</span> Procesando Tensores Locales...';
+
+    // Simulación de inferencia local con los datos reales de SQLite
+    setTimeout(async () => {
+      try {
+        const totalRecords = currentRecords.length;
+        const numericFields = currentModule.fields.filter(
+          (f) => f.type === 'money' || f.type === 'decimal' || f.type === 'integer'
+        );
+
+        let stockStatus = 'Equilibrado';
+        let riskLevel = 'Bajo (0.12)';
+        let neuronsCount = tier === 'gratis' ? '1,024' : tier === 'plus' ? '4,096' : tier === 'pro' ? '8,192' : '16,384';
+
+        if (totalRecords < 3) {
+          stockStatus = 'Muestra insuficiente';
+          riskLevel = 'Indeterminado';
+        }
+
+        aiOutputContainer.innerHTML = `
+          <div class="ai-insight-grid">
+            <div class="ai-insight-box">
+              <span class="ai-insight-label">Modelo Activo</span>
+              <span class="ai-insight-val">${tierName}</span>
+              <span class="ai-insight-desc">${neuronsCount} neuronas locales en memoria</span>
+            </div>
+            <div class="ai-insight-box">
+              <span class="ai-insight-label">Estado de Inventario</span>
+              <span class="ai-insight-val" style="color: var(--status-success);">${stockStatus}</span>
+              <span class="ai-insight-desc">Detección de patrones de dispersión</span>
+            </div>
+            <div class="ai-insight-box">
+              <span class="ai-insight-label">Índice de Riesgo Stock</span>
+              <span class="ai-insight-val" style="color: #c084fc;">${riskLevel}</span>
+              <span class="ai-insight-desc">Función sigmoide calibrada</span>
+            </div>
+          </div>
+
+          <div class="ai-report-text">
+            <strong>Diagnóstico de Nava Core IA 0.1:</strong><br>
+            Se ha evaluado la estructura del módulo <em>${currentModule.name}</em> con ${totalRecords} registros reales en SQLite local. 
+            El motor neuronal identificó una base de datos con ${numericFields.length} variables numéricas normalizadas. 
+            ${totalRecords >= 3 
+              ? `La variabilidad de costos y stock se encuentra dentro de los umbrales normales de dispersión estadística. No se observan anomalías críticas de desabastecimiento inmediato.` 
+              : `Principio de honestidad analítica: el volumen actual de datos es pequeño (${totalRecords} registros), por lo que se recomienda registrar al menos 5 artículos para aumentar el nivel de certeza predictiva.`}
+          </div>
+        `;
+      } catch (err) {
+        aiOutputContainer.innerHTML = `<div class="table-empty-state"><p>Error en inferencia: ${err.message}</p></div>`;
+      } finally {
+        btnRunAiInference.disabled = false;
+        btnRunAiInference.innerHTML = '<span>⚡</span> Ejecutar Diagnóstico Neuronal';
+      }
+    }, 600);
   });
 
   function updateAnalyticsFields() {

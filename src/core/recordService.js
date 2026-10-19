@@ -111,6 +111,19 @@ class RecordService {
     }));
   }
 
+  deleteRecord(recordId) {
+    this.db.exec('BEGIN TRANSACTION;');
+    try {
+      this.db.prepare('DELETE FROM _relationships WHERE source_record_id = ? OR target_record_id = ?').run(recordId, recordId);
+      const res = this.db.prepare('DELETE FROM _records WHERE id = ?').run(recordId);
+      this.db.exec('COMMIT;');
+      return res.changes > 0;
+    } catch (err) {
+      this.db.exec('ROLLBACK;');
+      throw err;
+    }
+  }
+
   /**
    * Busca registros relacionados
    */

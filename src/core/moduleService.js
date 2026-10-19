@@ -145,6 +145,21 @@ class ModuleService {
     });
   }
 
+  deleteModule(moduleId) {
+    this.db.exec('BEGIN TRANSACTION;');
+    try {
+      this.db.prepare('DELETE FROM _relationships WHERE source_module_id = ? OR target_module_id = ?').run(moduleId, moduleId);
+      this.db.prepare('DELETE FROM _records WHERE module_id = ?').run(moduleId);
+      this.db.prepare('DELETE FROM _fields WHERE module_id = ?').run(moduleId);
+      const res = this.db.prepare('DELETE FROM _modules WHERE id = ?').run(moduleId);
+      this.db.exec('COMMIT;');
+      return res.changes > 0;
+    } catch (err) {
+      this.db.exec('ROLLBACK;');
+      throw err;
+    }
+  }
+
   getFieldById(fieldId) {
     const row = this.db.prepare('SELECT * FROM _fields WHERE id = ?').get(fieldId);
     return row ? this._formatField(row) : null;

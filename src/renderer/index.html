@@ -78,13 +78,19 @@
           <button id="btn-open-create-record" class="btn-primary">
             + Nuevo Registro
           </button>
+
+          <!-- Botón eliminar módulo activo -->
+          <button id="btn-delete-current-module" class="btn-danger-outline" title="Eliminar este módulo">
+            🗑️
+          </button>
         </div>
       </header>
 
       <!-- BARRA DE PESTAÑAS (VISTAS) -->
       <div class="views-bar">
         <button id="tab-records" class="tab-btn active">Registros y Datos</button>
-        <button id="tab-analytics" class="tab-btn">Estadísticas y Métricas 📊</button>
+        <button id="tab-analytics" class="tab-btn">Estadísticas Deterministas 📊</button>
+        <button id="tab-ai" class="tab-btn tab-ai-glow">Análisis con Nava Core IA 0.1 🧠</button>
       </div>
 
       <!-- VISTA 1: TABLA DE DATOS -->
@@ -133,6 +139,32 @@
 
           <div id="analytics-results" class="analytics-body">
             <!-- Tarjetas de métricas estadísticas -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 3: ANÁLISIS CON INTELIGENCIA ARTIFICIAL LOCAL (NAVA CORE IA 0.1) -->
+      <section id="view-ai" class="view-panel">
+        <div class="ai-hero-card">
+          <div class="ai-hero-header">
+            <div class="ai-badge-tier" id="ai-active-tier-badge">PLAN ACTUAL: GRATIS (1k Neuronas)</div>
+            <h2 class="ai-title">Nava Core IA 0.1 &bull; Asistente Predictivo Local</h2>
+            <p class="ai-subtitle">Inferencia neuronal local sobre los metadatos y relaciones de SQLite. Privacidad total: sin conexión a servidores externos.</p>
+          </div>
+
+          <div class="ai-controls-bar">
+            <button id="btn-run-ai-inference" class="btn-ai-action">
+              <span>⚡</span> Ejecutar Diagnóstico Neuronal
+            </button>
+            <span class="ai-status-indicator" id="ai-engine-status">Motor Neuronal Listo</span>
+          </div>
+
+          <div id="ai-output-container" class="ai-output-container">
+            <div class="ai-placeholder">
+              <div class="ai-brain-icon">🧠</div>
+              <h3>Diagnóstico Inteligente en Espera</h3>
+              <p>Presiona el botón "Ejecutar Diagnóstico Neuronal" para analizar el stock, calcular anomalías y proyectar tendencias según tu nivel de plan activo.</p>
+            </div>
           </div>
         </div>
       </section>

@@ -99,6 +99,10 @@ function registerIpcHandlers() {
     return moduleService.getModuleById(moduleId);
   });
 
+  ipcMain.handle('modules:delete', async (_event, moduleId) => {
+    return moduleService.deleteModule(moduleId);
+  });
+
   // 3. Registros de Datos
   ipcMain.handle('records:list', async (_event, { moduleId, limit, offset }) => {
     return recordService.listRecords(moduleId, { limit, offset });
@@ -106,6 +110,10 @@ function registerIpcHandlers() {
 
   ipcMain.handle('records:create', async (_event, { moduleId, data }) => {
     return recordService.createRecord(moduleId, data);
+  });
+
+  ipcMain.handle('records:delete', async (_event, recordId) => {
+    return recordService.deleteRecord(recordId);
   });
 
   ipcMain.handle('records:get-related', async (_event, recordId) => {
