@@ -10,99 +10,150 @@
 <body>
   <div class="workspace-layout">
     
-    <!-- SIDEBAR LATERAL -->
+    <!-- SIDEBAR DE NAVEGACIÓN -->
     <aside class="sidebar">
-      <div class="sidebar-brand">
-        <div class="brand-badge-box">NL</div>
-        <div class="brand-text">
-          <span class="brand-company">NAVA LAB</span>
-          <span class="brand-product">Project Core</span>
+      <div class="sidebar-header">
+        <div class="brand-box">
+          <div class="brand-logo">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+          </div>
+          <div class="brand-info">
+            <span class="brand-org">NAVA LAB</span>
+            <span class="brand-app">Project Core</span>
+          </div>
         </div>
       </div>
 
-      <!-- Selector de Plan / Nivel Neuronal -->
-      <div class="tier-selector-box">
-        <div class="tier-label">NIVEL ACTIVO</div>
-        <select id="select-plan-tier" class="tier-select">
-          <option value="gratis">Gratis (1k Neuronas)</option>
-          <option value="plus">Plus (4k Neuronas)</option>
-          <option value="pro">Pro (8k Neuronas)</option>
-          <option value="ultra">Ultra (16k Neuronas)</option>
-        </select>
+      <!-- Selector de Edición / Licencia del Sistema -->
+      <div class="tier-card">
+        <div class="tier-card-header">
+          <span class="tier-tag">EDICIÓN DEL SISTEMA</span>
+        </div>
+        <div class="tier-select-wrapper">
+          <select id="select-plan-tier" class="tier-select">
+            <option value="gratis">Edición Estándar (1k)</option>
+            <option value="plus">Edición Negocio (4k)</option>
+            <option value="pro">Edición Profesional (8k)</option>
+            <option value="ultra">Edición Enterprise (16k)</option>
+          </select>
+        </div>
       </div>
 
+      <!-- Lista de Espacios de Trabajo / Módulos -->
       <nav class="sidebar-nav">
-        <div class="nav-section-title">ESPACIOS DE TRABAJO</div>
+        <div class="nav-header">
+          <span class="nav-title">MÓDULOS ACTIVOS</span>
+          <button id="btn-open-create-module" class="btn-icon-add" title="Crear nuevo módulo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+        
         <ul id="sidebar-modules-list" class="sidebar-menu">
-          <!-- Se inyecta dinámicamente con los módulos creados -->
           <li class="menu-item loading">Cargando módulos...</li>
         </ul>
-
-        <button id="btn-open-create-module" class="btn-sidebar-action">
-          <span>+</span> Nuevo Módulo
-        </button>
       </nav>
 
+      <!-- Pie del Sidebar con Estado del Sistema -->
       <div class="sidebar-footer">
-        <div class="db-status-pill">
-          <span class="status-indicator-dot"></span>
-          <span>SQLite Local Activo</span>
+        <div class="system-status">
+          <span class="pulse-dot"></span>
+          <span class="status-title">SQLite Local Activo</span>
         </div>
-        <div class="app-version-label" id="sidebar-version">v0.1.0</div>
+        <span class="version-tag" id="sidebar-version">v0.1.0</span>
       </div>
     </aside>
 
     <!-- ÁREA PRINCIPAL -->
     <main class="main-content">
       
-      <!-- TOPBAR / CABECERA -->
+      <!-- TOPBAR / CABECERA DE CONTROL -->
       <header class="topbar">
         <div class="topbar-left">
-          <div class="module-title-wrapper">
-            <span id="current-module-icon" class="current-module-icon">📦</span>
-            <div>
-              <h1 id="current-module-name" class="current-module-name">Cargando...</h1>
-              <p id="current-module-desc" class="current-module-desc">Gestión y control de registros</p>
+          <div class="module-heading">
+            <div id="current-module-icon-badge" class="module-icon-badge">
+              <span id="current-module-icon">📦</span>
+            </div>
+            <div class="module-titles">
+              <div class="title-with-actions">
+                <h1 id="current-module-name">Cargando módulo...</h1>
+                <button id="btn-delete-current-module" class="btn-icon-subtle" title="Eliminar este módulo">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
+              </div>
+              <p id="current-module-desc">Gestión y control de registros</p>
             </div>
           </div>
         </div>
 
         <div class="topbar-right">
-          <!-- Búsqueda rápida -->
-          <div class="search-box">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="input-search" placeholder="Buscar registros..." autocomplete="off">
+          <!-- Búsqueda en Vivo -->
+          <div class="search-input-box">
+            <svg class="search-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="input-search" placeholder="Filtrar registros..." autocomplete="off">
           </div>
 
-          <!-- Botón nuevo registro -->
+          <!-- Acción Principal: Nuevo Registro -->
           <button id="btn-open-create-record" class="btn-primary">
-            + Nuevo Registro
-          </button>
-
-          <!-- Botón eliminar módulo activo -->
-          <button id="btn-delete-current-module" class="btn-danger-outline" title="Eliminar este módulo">
-            🗑️
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Nuevo Registro</span>
           </button>
         </div>
       </header>
 
-      <!-- BARRA DE PESTAÑAS (VISTAS) -->
-      <div class="views-bar">
-        <button id="tab-records" class="tab-btn active">Registros y Datos</button>
-        <button id="tab-analytics" class="tab-btn">Estadísticas Deterministas 📊</button>
-        <button id="tab-ai" class="tab-btn tab-ai-glow">Análisis con Nava Core IA 0.1 🧠</button>
+      <!-- BARRA DE PESTAÑAS (SEGMENTOS MODERNOS) -->
+      <div class="tabs-segment-bar">
+        <div class="segmented-control">
+          <button id="tab-records" class="segment-btn active">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="3" y1="9" x2="21" y2="9"></line>
+              <line x1="9" y1="21" x2="9" y2="9"></line>
+            </svg>
+            <span>Inventario y Registros</span>
+          </button>
+          <button id="tab-analytics" class="segment-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+            <span>Métricas Deterministas</span>
+          </button>
+          <button id="tab-ai" class="segment-btn segment-special">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+            </svg>
+            <span>Diagnóstico Predictivo</span>
+          </button>
+        </div>
       </div>
 
-      <!-- VISTA 1: TABLA DE DATOS -->
+      <!-- VISTA 1: TABLA DE DATOS / INVENTARIO -->
       <section id="view-records" class="view-panel active">
-        <!-- Barra de métricas rápidas superiores -->
+        <!-- Indicadores Resumen (KPIs) -->
         <div id="kpi-cards-container" class="kpi-grid">
-          <!-- Se inyecta con tarjetas resumen -->
+          <!-- Renderizado dinámico -->
         </div>
 
-        <!-- Contenedor de la Tabla -->
-        <div class="table-card">
-          <div class="table-container">
+        <!-- Tarjeta de Datos Principal -->
+        <div class="data-surface-card">
+          <div class="table-scroll-wrapper">
             <table id="records-table" class="data-table">
               <thead id="table-head">
                 <!-- Columnas dinámicas -->
@@ -112,58 +163,76 @@
               </tbody>
             </table>
           </div>
-          <div id="table-empty-state" class="table-empty-state" style="display: none;">
-            <div class="empty-icon">📂</div>
-            <h3>No hay registros en este módulo</h3>
-            <p>Comienza añadiendo tu primer elemento con el botón "+ Nuevo Registro".</p>
+          
+          <div id="table-empty-state" class="empty-state-box" style="display: none;">
+            <div class="empty-state-icon">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </div>
+            <h3>Sin registros todavía</h3>
+            <p>Este módulo está listo para recibir información. Pulsa "+ Nuevo Registro" para comenzar.</p>
           </div>
-          <div class="table-footer">
+
+          <div class="table-statusbar">
             <span id="records-counter">Mostrando 0 registros</span>
+            <span class="storage-info">Almacenamiento: SQLite local</span>
           </div>
         </div>
       </section>
 
-      <!-- VISTA 2: ANALÍTICA Y ESTADÍSTICAS -->
+      <!-- VISTA 2: MÉTRICAS Y ESTADÍSTICAS DETERMINISTAS -->
       <section id="view-analytics" class="view-panel">
-        <div class="analytics-card">
-          <div class="analytics-header">
+        <div class="data-surface-card pad-lg">
+          <div class="analytics-top-bar">
             <div>
-              <h2 class="analytics-title">Análisis Estadístico Determinista</h2>
-              <p class="analytics-subtitle">Cálculos matemáticos exactos sobre los datos numéricos y monetarios del módulo.</p>
+              <h2 class="section-heading">Cálculos Numéricos y Métricas de Negocio</h2>
+              <p class="section-subheading">Estadística determinista calculada directamente sobre las columnas de SQLite sin intermediarios.</p>
             </div>
-            <div class="analytics-actions">
-              <label for="select-analytics-field">Campo a analizar:</label>
-              <select id="select-analytics-field" class="field-select"></select>
+            <div class="filter-group">
+              <label for="select-analytics-field">Analizar campo:</label>
+              <select id="select-analytics-field" class="custom-select"></select>
             </div>
           </div>
 
-          <div id="analytics-results" class="analytics-body">
-            <!-- Tarjetas de métricas estadísticas -->
+          <div id="analytics-results" class="analytics-content">
+            <!-- Métricas dinámicas -->
           </div>
         </div>
       </section>
 
-      <!-- VISTA 3: ANÁLISIS CON INTELIGENCIA ARTIFICIAL LOCAL (NAVA CORE IA 0.1) -->
+      <!-- VISTA 3: DIAGNÓSTICO PREDICTIVO -->
       <section id="view-ai" class="view-panel">
-        <div class="ai-hero-card">
-          <div class="ai-hero-header">
-            <div class="ai-badge-tier" id="ai-active-tier-badge">PLAN ACTUAL: GRATIS (1k Neuronas)</div>
-            <h2 class="ai-title">Nava Core IA 0.1 &bull; Asistente Predictivo Local</h2>
-            <p class="ai-subtitle">Inferencia neuronal local sobre los metadatos y relaciones de SQLite. Privacidad total: sin conexión a servidores externos.</p>
+        <div class="predictive-card">
+          <div class="predictive-header">
+            <div class="badge-pill" id="ai-active-tier-badge">EDICIÓN ACTIVA: ESTÁNDAR (1K)</div>
+            <h2 class="predictive-title">Diagnóstico Predictivo de Negocio</h2>
+            <p class="predictive-desc">Evaluación automatizada de inventario, márgenes y patrones de rotación basada en la estructura de tus datos locales.</p>
           </div>
 
-          <div class="ai-controls-bar">
-            <button id="btn-run-ai-inference" class="btn-ai-action">
-              <span>⚡</span> Ejecutar Diagnóstico Neuronal
+          <div class="predictive-action-bar">
+            <button id="btn-run-ai-inference" class="btn-predictive-action">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+              <span>Generar Diagnóstico de Inventario</span>
             </button>
-            <span class="ai-status-indicator" id="ai-engine-status">Motor Neuronal Listo</span>
+            <span class="engine-state-text" id="ai-engine-status">
+              <span class="status-dot-sm"></span> Motor analítico disponible
+            </span>
           </div>
 
-          <div id="ai-output-container" class="ai-output-container">
-            <div class="ai-placeholder">
-              <div class="ai-brain-icon">🧠</div>
-              <h3>Diagnóstico Inteligente en Espera</h3>
-              <p>Presiona el botón "Ejecutar Diagnóstico Neuronal" para analizar el stock, calcular anomalías y proyectar tendencias según tu nivel de plan activo.</p>
+          <div id="ai-output-container" class="predictive-body">
+            <div class="empty-state-box">
+              <div class="empty-state-icon">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                  <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+              </div>
+              <h3>Diagnóstico en espera</h3>
+              <p>Haz clic en "Generar Diagnóstico" para calcular la salud de tu inventario y el nivel de rotación según tu edición actual.</p>
             </div>
           </div>
         </div>
@@ -173,71 +242,71 @@
   </div>
 
   <!-- MODAL: CREAR MÓDULO NUEVO -->
-  <div id="modal-create-module" class="modal-backdrop">
-    <div class="modal-dialog modal-lg">
-      <div class="modal-header">
-        <h2 class="modal-title">Configurar Nuevo Módulo</h2>
-        <button class="modal-close" id="btn-close-modal-module">&times;</button>
+  <div id="modal-create-module" class="modal-overlay">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-card-header">
+        <h2 class="modal-card-title">Diseñar Nuevo Módulo</h2>
+        <button class="modal-close-btn" id="btn-close-modal-module">&times;</button>
       </div>
-      <div class="modal-body">
-        <div class="form-group">
+      <div class="modal-card-body">
+        <div class="form-field">
           <label for="input-mod-name">Nombre del Módulo *</label>
-          <input type="text" id="input-mod-name" placeholder="Ej. Inventario de Joyas, Proveedores, Ventas..." required>
+          <input type="text" id="input-mod-name" placeholder="Ej. Inventario de Joyería, Ventas, Clientes..." required>
         </div>
-        <div class="form-row">
-          <div class="form-group flex-1">
+        <div class="form-grid-2">
+          <div class="form-field">
             <label for="input-mod-desc">Descripción</label>
-            <input type="text" id="input-mod-desc" placeholder="Breve resumen del propósito de este módulo">
+            <input type="text" id="input-mod-desc" placeholder="Objetivo de este módulo de gestión">
           </div>
-          <div class="form-group width-sm">
-            <label for="select-mod-icon">Ícono</label>
-            <select id="select-mod-icon">
+          <div class="form-field width-compact">
+            <label for="select-mod-icon">Ícono Representativo</label>
+            <select id="select-mod-icon" class="custom-select">
               <option value="box">📦 General / Stock</option>
               <option value="gem">💎 Joyas / Metales</option>
-              <option value="dumbbell">🏋️ Gimnasio</option>
-              <option value="cart">🛒 Ventas / Facturas</option>
+              <option value="dumbbell">🏋️ Gimnasio / Socios</option>
+              <option value="cart">🛒 Ventas / Facturación</option>
               <option value="users">👥 Clientes</option>
               <option value="truck">🚚 Proveedores</option>
             </select>
           </div>
         </div>
 
-        <div class="field-builder-section">
-          <div class="field-builder-header">
+        <div class="builder-box">
+          <div class="builder-header">
             <div>
-              <h3>Definición de Campos Tipados</h3>
-              <p>Establece las columnas que compondrán este módulo.</p>
+              <h3>Estructura de Columnas y Campos</h3>
+              <p>Define los campos tipados que almacenará SQLite.</p>
             </div>
-            <button type="button" id="btn-add-field-row" class="btn-secondary">+ Agregar Campo</button>
+            <button type="button" id="btn-add-field-row" class="btn-subtle">+ Añadir Campo</button>
           </div>
           
-          <div id="fields-builder-list" class="fields-builder-list">
-            <!-- Filas de campos creados dinámicamente -->
+          <div id="fields-builder-list" class="builder-rows-list">
+            <!-- Filas dinámicas -->
           </div>
         </div>
       </div>
-      <div class="modal-footer">
+      <div class="modal-card-footer">
         <button type="button" class="btn-ghost" id="btn-cancel-modal-module">Cancelar</button>
-        <button type="button" class="btn-primary" id="btn-save-module">Crear Módulo en SQLite</button>
+        <button type="button" class="btn-primary" id="btn-save-module">Guardar Módulo</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL: CREAR REGISTRO -->
-  <div id="modal-create-record" class="modal-backdrop">
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <h2 class="modal-title" id="record-modal-title">Nuevo Registro</h2>
-        <button class="modal-close" id="btn-close-modal-record">&times;</button>
+  <div id="modal-create-record" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-card-header">
+        <h2 class="modal-card-title" id="record-modal-title">Nuevo Registro</h2>
+        <button class="modal-close-btn" id="btn-close-modal-record">&times;</button>
       </div>
-      <div class="modal-body">
-        <form id="form-dynamic-record" class="dynamic-form">
-          <!-- Los campos del formulario se generan automáticamente según los tipos de campo del módulo -->
+      <div class="modal-card-body">
+        <form id="form-dynamic-record" class="dynamic-inputs-form">
+          <!-- Formulario generado dinámicamente -->
         </form>
       </div>
-      <div class="modal-footer">
+      <div class="modal-card-footer">
         <button type="button" class="btn-ghost" id="btn-cancel-modal-record">Cancelar</button>
-        <button type="button" class="btn-primary" id="btn-save-record">Guardar Registro</button>
+        <button type="button" class="btn-primary" id="btn-save-record">Registrar en SQLite</button>
       </div>
     </div>
   </div>
