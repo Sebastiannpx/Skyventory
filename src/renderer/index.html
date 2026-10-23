@@ -10,12 +10,19 @@
 <body>
   <div class="workspace-layout">
     
-    <!-- SIDEBAR DE NAVEGACIÓN -->
+    <!-- SIDEBAR DE NAVEGACIÓN (Inspiración macOS + Linux GTK/GNOME) -->
     <aside class="sidebar">
+      
+      <!-- Cabecera de ventana estilo Mac / Windows -->
       <div class="sidebar-header">
+        <div class="window-decorations">
+          <span class="window-dot dot-close"></span>
+          <span class="window-dot dot-minimize"></span>
+          <span class="window-dot dot-expand"></span>
+        </div>
         <div class="brand-box">
           <div class="brand-logo">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
               <polyline points="2 17 12 22 22 17"></polyline>
               <polyline points="2 12 12 17 22 12"></polyline>
@@ -31,7 +38,7 @@
       <!-- Selector de Edición / Licencia del Sistema -->
       <div class="tier-card">
         <div class="tier-card-header">
-          <span class="tier-tag">EDICIÓN DEL SISTEMA</span>
+          <span class="tier-tag">LICENCIA LOCAL</span>
         </div>
         <div class="tier-select-wrapper">
           <select id="select-plan-tier" class="tier-select">
@@ -73,7 +80,7 @@
     <!-- ÁREA PRINCIPAL -->
     <main class="main-content">
       
-      <!-- TOPBAR / CABECERA DE CONTROL -->
+      <!-- TOPBAR / CABECERA DE CONTROL (Estilo Mica / Fluent) -->
       <header class="topbar">
         <div class="topbar-left">
           <div class="module-heading">
@@ -84,7 +91,7 @@
               <div class="title-with-actions">
                 <h1 id="current-module-name">Cargando módulo...</h1>
                 <button id="btn-delete-current-module" class="btn-icon-subtle" title="Eliminar este módulo">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="3 6 5 6 21 6"></polyline>
                     <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                   </svg>
@@ -102,7 +109,7 @@
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input type="text" id="input-search" placeholder="Filtrar registros..." autocomplete="off">
+            <input type="text" id="input-search" placeholder="Buscar en tabla..." autocomplete="off">
           </div>
 
           <!-- Acción Principal: Nuevo Registro -->
@@ -116,7 +123,7 @@
         </div>
       </header>
 
-      <!-- BARRA DE PESTAÑAS (SEGMENTOS MODERNOS) -->
+      <!-- BARRA DE PESTAÑAS (SEGMENTOS MODERNOS TIPO MAC) -->
       <div class="tabs-segment-bar">
         <div class="segmented-control">
           <button id="tab-records" class="segment-btn active">
@@ -133,13 +140,14 @@
               <line x1="12" y1="20" x2="12" y2="4"></line>
               <line x1="6" y1="20" x2="6" y2="14"></line>
             </svg>
-            <span>Métricas Deterministas</span>
+            <span>Métricas y Estadísticas</span>
           </button>
-          <button id="tab-ai" class="segment-btn segment-special">
+          <button id="tab-ai" class="segment-btn">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
             </svg>
-            <span>Diagnóstico Predictivo</span>
+            <span>Módulo de IA (Fase 4)</span>
           </button>
         </div>
       </div>
@@ -176,7 +184,7 @@
 
           <div class="table-statusbar">
             <span id="records-counter">Mostrando 0 registros</span>
-            <span class="storage-info">Almacenamiento: SQLite local</span>
+            <span class="storage-info">Motor: SQLite Local WAL</span>
           </div>
         </div>
       </section>
@@ -186,11 +194,11 @@
         <div class="data-surface-card pad-lg">
           <div class="analytics-top-bar">
             <div>
-              <h2 class="section-heading">Cálculos Numéricos y Métricas de Negocio</h2>
-              <p class="section-subheading">Estadística determinista calculada directamente sobre las columnas de SQLite sin intermediarios.</p>
+              <h2 class="section-heading">Cálculos Estadísticos Deterministas</h2>
+              <p class="section-subheading">Matemática exacta y regresión lineal calculada directamente sobre las columnas de SQLite.</p>
             </div>
             <div class="filter-group">
-              <label for="select-analytics-field">Analizar campo:</label>
+              <label for="select-analytics-field">Analizar columna:</label>
               <select id="select-analytics-field" class="custom-select"></select>
             </div>
           </div>
@@ -201,38 +209,54 @@
         </div>
       </section>
 
-      <!-- VISTA 3: DIAGNÓSTICO PREDICTIVO -->
+      <!-- VISTA 3: MÓDULO DE IA (EN PREPARACIÓN / FASE 4) -->
       <section id="view-ai" class="view-panel">
-        <div class="predictive-card">
-          <div class="predictive-header">
-            <div class="badge-pill" id="ai-active-tier-badge">EDICIÓN ACTIVA: ESTÁNDAR (1K)</div>
-            <h2 class="predictive-title">Diagnóstico Predictivo de Negocio</h2>
-            <p class="predictive-desc">Evaluación automatizada de inventario, márgenes y patrones de rotación basada en la estructura de tus datos locales.</p>
-          </div>
+        <div class="data-surface-card pad-lg">
+          <div class="future-ai-box">
+            <div class="future-ai-header">
+              <div class="badge-pill" id="ai-active-tier-badge">EDICIÓN SELECCIONADA: ESTÁNDAR (1K NEURONAS)</div>
+              <h2 class="section-heading">Módulo de Inteligencia Artificial Local</h2>
+              <p class="section-subheading">Este espacio integrará el subsistema en Python con modelos neuronales compactos (1k, 4k, 8k, 16k) que se comunicarán con Node.js de forma local y privada.</p>
+            </div>
 
-          <div class="predictive-action-bar">
-            <button id="btn-run-ai-inference" class="btn-predictive-action">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-              </svg>
-              <span>Generar Diagnóstico de Inventario</span>
-            </button>
-            <span class="engine-state-text" id="ai-engine-status">
-              <span class="status-dot-sm"></span> Motor analítico disponible
-            </span>
-          </div>
-
-          <div id="ai-output-container" class="predictive-body">
-            <div class="empty-state-box">
-              <div class="empty-state-icon">
-                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                  <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-                  <line x1="12" y1="22.08" x2="12" y2="12"></line>
-                </svg>
+            <div class="future-ai-roadmap">
+              <div class="roadmap-step completed">
+                <span class="step-num">✓</span>
+                <div class="step-body">
+                  <h4>Fase 1: Entorno de Escritorio Seguro</h4>
+                  <p>Aislamiento de procesos y sandbox activos.</p>
+                </div>
               </div>
-              <h3>Diagnóstico en espera</h3>
-              <p>Haz clic en "Generar Diagnóstico" para calcular la salud de tu inventario y el nivel de rotación según tu edición actual.</p>
+              <div class="roadmap-step completed">
+                <span class="step-num">✓</span>
+                <div class="step-body">
+                  <h4>Fase 2: Motor de Módulos y SQLite</h4>
+                  <p>Esquema dinámico y tablas relacionales.</p>
+                </div>
+              </div>
+              <div class="roadmap-step completed">
+                <span class="step-num">✓</span>
+                <div class="step-body">
+                  <h4>Fase 3: Feature Engineering y Estadísticas</h4>
+                  <p>Normalización Min-Max para matrices de entrenamiento.</p>
+                </div>
+              </div>
+              <div class="roadmap-step next">
+                <span class="step-num">4</span>
+                <div class="step-body">
+                  <h4>Fase 4: Motor Neuronal en Python (Siguiente)</h4>
+                  <p>Subproceso local, evaluación de precisión y benchmark de consumo.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="future-ai-notice">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              <span>El motor neuronal aún no está compilado. En la Fase 4 programaremos los scripts en Python dentro de <code>ai/</code> para realizar inferencia real y medible.</span>
             </div>
           </div>
         </div>

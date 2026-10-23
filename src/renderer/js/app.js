@@ -338,7 +338,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Selector de Edición / Licencia
   selectPlanTier.addEventListener('change', () => {
     const selectedText = selectPlanTier.selectedOptions[0].text;
-    aiActiveTierBadge.textContent = `EDICIÓN ACTIVA: ${selectedText.toUpperCase()}`;
+    aiActiveTierBadge.textContent = `EDICIÓN SELECCIONADA: ${selectedText.toUpperCase()}`;
   });
 
   // Eliminar Módulo Completo
@@ -427,86 +427,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       `;
     } catch (err) {
       analyticsResults.innerHTML = `<div class="empty-state-box"><p>Error: ${err.message}</p></div>`;
-    }
   }
-
-  // Vista 3: Diagnóstico Predictivo Profesional
-  btnRunAiInference.addEventListener('click', async () => {
-    if (!currentModule) return;
-    const tier = selectPlanTier.value;
-    const tierName = selectPlanTier.selectedOptions[0].text;
-
-    btnRunAiInference.disabled = true;
-    btnRunAiInference.innerHTML = `
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="animation: spin 1s linear infinite;">
-        <line x1="12" y1="2" x2="12" y2="6"></line>
-        <line x1="12" y1="18" x2="12" y2="22"></line>
-        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
-        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
-        <line x1="2" y1="12" x2="6" y2="12"></line>
-        <line x1="18" y1="12" x2="22" y2="12"></line>
-        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
-        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
-      </svg>
-      <span>Procesando análisis local...</span>
-    `;
-
-    setTimeout(async () => {
-      try {
-        const totalRecords = currentRecords.length;
-        const numericFields = currentModule.fields.filter(
-          (f) => f.type === 'money' || f.type === 'decimal' || f.type === 'integer'
-        );
-
-        let stockStatus = 'Estable / Balanceado';
-        let riskScore = '0.14 (Riesgo Bajo)';
-        let neuronsCapacity = tier === 'gratis' ? '1,024 unidades' : tier === 'plus' ? '4,096 unidades' : tier === 'pro' ? '8,192 unidades' : '16,384 unidades';
-
-        if (totalRecords < 3) {
-          stockStatus = 'Muestra en consolidación';
-          riskScore = 'Pendiente de datos';
-        }
-
-        aiOutputContainer.innerHTML = `
-          <div class="predictive-grid">
-            <div class="predictive-box">
-              <span class="predictive-box-label">Edición Activa</span>
-              <span class="predictive-box-val">${escapeHtml(tierName)}</span>
-              <span class="predictive-box-desc">Capacidad: ${neuronsCapacity}</span>
-            </div>
-            <div class="predictive-box">
-              <span class="predictive-box-label">Estado de Cobertura</span>
-              <span class="predictive-box-val" style="color: var(--color-success);">${stockStatus}</span>
-              <span class="predictive-box-desc">Dispersión de existencias controlada</span>
-            </div>
-            <div class="predictive-box">
-              <span class="predictive-box-label">Índice de Volatilidad</span>
-              <span class="predictive-box-val">${riskScore}</span>
-              <span class="predictive-box-desc">Calculado sobre costo y stock</span>
-            </div>
-          </div>
-
-          <div class="predictive-summary-text">
-            <strong>Resumen Ejecutivo de Inventario:</strong><br>
-            Se analizaron los <strong>${totalRecords}</strong> registros del espacio <em>${escapeHtml(currentModule.name)}</em> estructurados en ${numericFields.length} variables cuantitativas. 
-            ${totalRecords >= 3 
-              ? `Los márgenes y la relación stock/costo mantienen un comportamiento estadísticamente equilibrado. No se detectan anomalías que comprometan la disponibilidad operativa inmediata.` 
-              : `Aviso técnico: El volumen actual de datos es pequeño (${totalRecords} registros). Para proyecciones de mayor precisión, recomendamos contar con un histórico superior a 5 artículos.`}
-          </div>
-        `;
-      } catch (err) {
-        aiOutputContainer.innerHTML = `<div class="empty-state-box"><p>Error: ${err.message}</p></div>`;
-      } finally {
-        btnRunAiInference.disabled = false;
-        btnRunAiInference.innerHTML = `
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-          </svg>
-          <span>Generar Diagnóstico de Inventario</span>
-        `;
-      }
-    }, 450);
-  });
 
   // 10. MODAL: Nuevo Registro
   btnOpenCreateRecord.addEventListener('click', () => {
