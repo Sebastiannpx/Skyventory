@@ -1,16 +1,42 @@
 {
   "name": "project-core",
-  "version": "0.1.0",
+  "version": "1.1.0",
   "description": "Plataforma de escritorio modular, local-first y configurable de Nava Lab",
   "main": "src/main/index.js",
   "scripts": {
     "start": "electron .",
-    "test": "node --test tests/**/*.test.js"
+    "test": "node --test tests/**/*.test.js",
+    "build:win": "electron-builder --win",
+    "build:portable": "electron-builder --win portable"
   },
   "author": "Nava Lab",
   "license": "UNLICENSED",
   "private": true,
   "devDependencies": {
-    "electron": "^44.9.0"
+    "electron": "^44.9.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.navalab.projectcore",
+    "productName": "Project Core",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
   }
 }

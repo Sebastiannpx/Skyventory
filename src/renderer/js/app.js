@@ -35,8 +35,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Edición / Plan del Sistema
   const selectPlanTier = document.getElementById('select-plan-tier');
   const aiActiveTierBadge = document.getElementById('ai-active-tier-badge');
-  const btnRunAiInference = document.getElementById('btn-run-ai-inference');
-  const aiOutputContainer = document.getElementById('ai-output-container');
   const btnDeleteCurrentModule = document.getElementById('btn-delete-current-module');
 
   // Modales
@@ -427,6 +425,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       `;
     } catch (err) {
       analyticsResults.innerHTML = `<div class="empty-state-box"><p>Error: ${err.message}</p></div>`;
+    }
   }
 
   // 10. MODAL: Nuevo Registro

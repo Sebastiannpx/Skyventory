@@ -12,7 +12,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('navaAPI', {
   getSystemInfo: () => ipcRenderer.invoke('app:get-system-info'),
-  
+
   // Módulos Dinámicos
   modules: {
     list: () => ipcRenderer.invoke('modules:list'),
