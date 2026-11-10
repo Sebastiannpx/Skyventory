@@ -142,6 +142,13 @@
             </svg>
             <span>Métricas y Estadísticas</span>
           </button>
+          <button id="tab-devices" class="segment-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+              <line x1="12" y1="18" x2="12.01" y2="18"></line>
+            </svg>
+            <span>Dispositivos Móviles (LAN)</span>
+          </button>
           <button id="tab-ai" class="segment-btn disabled" disabled title="Módulo en desarrollo (Fase 4: Python)">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3"></circle>
@@ -210,7 +217,92 @@
         </div>
       </section>
 
-      <!-- VISTA 3: MÓDULO DE IA (EN PREPARACIÓN / FASE 4) -->
+      <!-- VISTA 3: DISPOSITIVOS MÓVILES Y SERVIDOR LAN (V2.0.0) -->
+      <section id="view-devices" class="view-panel">
+        <div class="data-surface-card pad-lg">
+          <div class="analytics-top-bar">
+            <div>
+              <h2 class="section-heading">Dispositivos Móviles y Sincronización LAN</h2>
+              <p class="section-subheading">Control de terminales Skyventory Mobile, emparejamiento seguro y auditoría de operaciones offline.</p>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <span id="lan-server-badge" class="badge-money" style="background: rgba(34, 197, 94, 0.15); color: var(--color-success); font-size: 11px; padding: 6px 12px;">
+                Servidor LAN: 127.0.0.1:43211
+              </span>
+              <button id="btn-generate-pairing-code" class="btn-primary" style="padding: 6px 14px; font-size: 12px;">
+                + Vincular Dispositivo
+              </button>
+            </div>
+          </div>
+
+          <!-- Código Activo de Vinculación -->
+          <div id="active-pairing-card" class="analytics-report-card" style="display: none; margin-bottom: 20px; border: 1px solid var(--accent-primary);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <span class="badge-pill" style="margin-bottom: 6px;">CÓDIGO DE EMPAREJAMIENTO TEMPORAL (24 CARACTERES)</span>
+                <h2 id="pairing-code-display" style="font-family: var(--font-mono); letter-spacing: 2px; color: var(--accent-primary); font-size: 22px; margin: 8px 0;">
+                  XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
+                </h2>
+                <p style="font-size: 12px; color: var(--text-secondary);">
+                  Introduce este código en Skyventory Mobile. Expira en <strong id="pairing-code-timer">10:00</strong>.
+                </p>
+              </div>
+              <button id="btn-dismiss-pairing-code" class="btn-ghost" style="font-size: 11px;">Cerrar</button>
+            </div>
+          </div>
+
+          <!-- Tabla de Dispositivos Registrados -->
+          <div style="margin-top: 10px;">
+            <h3 style="font-size: 14px; margin-bottom: 12px; color: var(--text-primary);">Terminales Vinculadas</h3>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Device ID</th>
+                  <th>Empleado Asignado</th>
+                  <th>Estado</th>
+                  <th>Última Conexión</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="devices-table-body">
+                <tr>
+                  <td colspan="5" style="text-align: center; color: var(--text-tertiary); padding: 20px;">
+                    No hay dispositivos móviles vinculados todavía.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Registro de Auditoría de Operaciones Recientes -->
+          <div style="margin-top: 26px;">
+            <h3 style="font-size: 14px; margin-bottom: 12px; color: var(--text-primary);">Registro de Auditoría de Sincronización</h3>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Op ID</th>
+                  <th>Dispositivo</th>
+                  <th>Empleado</th>
+                  <th>Tipo</th>
+                  <th>Producto</th>
+                  <th>Cantidad</th>
+                  <th>Resultado</th>
+                  <th>Fecha/Hora Servidor</th>
+                </tr>
+              </thead>
+              <tbody id="operations-log-body">
+                <tr>
+                  <td colspan="8" style="text-align: center; color: var(--text-tertiary); padding: 20px;">
+                    Sin operaciones sincronizadas registradas.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 4: MÓDULO DE IA (EN PREPARACIÓN / FASE 4) -->
       <section id="view-ai" class="view-panel">
         <div class="data-surface-card pad-lg">
           <div class="future-ai-box">

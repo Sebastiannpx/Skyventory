@@ -15,11 +15,17 @@ const { DatabaseManager } = require('../database/index');
 const { ModuleService } = require('../core/moduleService');
 const { RecordService } = require('../core/recordService');
 const { AnalyticsService } = require('../analytics/index');
+const { DeviceService } = require('../core/deviceService');
+const { SyncService } = require('../core/syncService');
+const { LanServer } = require('../core/lanServer');
 
 let mainWindow = null;
 let dbManager = null;
 let moduleService = null;
 let recordService = null;
+let deviceService = null;
+let syncService = null;
+let lanServer = null;
 
 function initDatabase() {
   // En producción y desarrollo se usa la carpeta de datos de usuario de Windows (AppData)
@@ -30,6 +36,9 @@ function initDatabase() {
   dbManager.connect();
   moduleService = new ModuleService(dbManager);
   recordService = new RecordService(dbManager, moduleService);
+  deviceService = new DeviceService(dbManager);
+  syncService = new SyncService(dbManager, recordService, moduleService);
+  lanServer = new LanServer({ deviceService, syncService });
 }
 
 function createWindow() {
@@ -137,13 +146,60 @@ function registerIpcHandlers() {
     const records = recordService.listRecords(moduleId, { limit: 10000 });
     return AnalyticsService.extractFeatureMatrix(records, numericKeys);
   });
+
+  // 5. Gestión de Dispositivos Móviles y Servidor LAN (V2.0.0)
+  ipcMain.handle('lan:get-status', async () => {
+    return {
+      isRunning: lanServer ? lanServer.isRunning : false,
+      host: lanServer ? lanServer.getLocalIpAddress() : '127.0.0.1',
+      port: lanServer ? lanServer.port : 43211
+    };
+  });
+
+  ipcMain.handle('lan:start-server', async () => {
+    if (!lanServer) return { error: 'Servidor no inicializado' };
+    return lanServer.start();
+  });
+
+  ipcMain.handle('lan:stop-server', async () => {
+    if (!lanServer) return { status: 'STOPPED' };
+    return lanServer.stop();
+  });
+
+  ipcMain.handle('devices:create-pairing-code', async (_event, { ttlSeconds } = {}) => {
+    return deviceService.createPairingCode(ttlSeconds);
+  });
+
+  ipcMain.handle('devices:list', async () => {
+    return deviceService.listDevices();
+  });
+
+  ipcMain.handle('devices:reassign', async (_event, { deviceId, newEmployeeName }) => {
+    return deviceService.reassignEmployee(deviceId, newEmployeeName);
+  });
+
+  ipcMain.handle('devices:set-status', async (_event, { deviceId, status }) => {
+    return deviceService.setDeviceStatus(deviceId, status);
+  });
+
+  ipcMain.handle('sync:get-operations-log', async (_event, { limit, offset } = {}) => {
+    return syncService.getOperationsLog({ limit, offset });
+  });
 }
 
 // Ciclo de vida de la aplicación
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   initDatabase();
   registerIpcHandlers();
   createWindow();
+
+  // Iniciar automáticamente el servidor LAN en segundo plano
+  try {
+    await lanServer.start();
+    console.log(`[LAN SERVER] Activo en http://${lanServer.getLocalIpAddress()}:${lanServer.port}`);
+  } catch (err) {
+    console.error('[LAN SERVER ERROR]', err.message);
+  }
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
@@ -152,7 +208,10 @@ app.whenReady().then(() => {
   });
 });
 
-app.on('window-all-closed', () => {
+app.on('window-all-closed', async () => {
+  if (lanServer) {
+    await lanServer.stop();
+  }
   if (process.platform !== 'darwin') {
     app.quit();
   }

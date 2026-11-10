@@ -33,5 +33,21 @@ contextBridge.exposeInMainWorld('navaAPI', {
   analytics: {
     getFieldStats: (moduleId, fieldKey) => ipcRenderer.invoke('analytics:field-stats', { moduleId, fieldKey }),
     extractMatrix: (moduleId, numericKeys) => ipcRenderer.invoke('analytics:extract-matrix', { moduleId, numericKeys })
+  },
+
+  // Gestión de Dispositivos Móviles y Servidor LAN (V2.0.0)
+  lan: {
+    getStatus: () => ipcRenderer.invoke('lan:get-status'),
+    startServer: () => ipcRenderer.invoke('lan:start-server'),
+    stopServer: () => ipcRenderer.invoke('lan:stop-server')
+  },
+  devices: {
+    createPairingCode: (options = {}) => ipcRenderer.invoke('devices:create-pairing-code', options),
+    list: () => ipcRenderer.invoke('devices:list'),
+    reassign: (deviceId, newEmployeeName) => ipcRenderer.invoke('devices:reassign', { deviceId, newEmployeeName }),
+    setStatus: (deviceId, status) => ipcRenderer.invoke('devices:set-status', { deviceId, status })
+  },
+  sync: {
+    getOperationsLog: (options = {}) => ipcRenderer.invoke('sync:get-operations-log', options)
   }
 });

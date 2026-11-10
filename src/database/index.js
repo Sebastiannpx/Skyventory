@@ -83,6 +83,57 @@ const MIGRATIONS = [
         CREATE INDEX IF NOT EXISTS idx_rel_target ON _relationships (target_module_id, target_record_id);
       `);
     }
+  },
+  {
+    version: 2,
+    name: 'mobile_sync_and_devices',
+    up: (db) => {
+      // 6. Dispositivos Móviles Vinculados
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS _devices (
+          id TEXT PRIMARY KEY,
+          employee_name TEXT NOT NULL,
+          pairing_token TEXT UNIQUE NOT NULL,
+          status TEXT NOT NULL DEFAULT 'ACTIVE',
+          created_at TEXT NOT NULL,
+          last_seen TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_devices_token ON _devices (pairing_token);
+        CREATE INDEX IF NOT EXISTS idx_devices_status ON _devices (status);
+      `);
+
+      // 7. Códigos Temporales de Pairing (24 caracteres)
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS _pairing_codes (
+          code TEXT PRIMARY KEY,
+          created_at TEXT NOT NULL,
+          expires_at TEXT NOT NULL,
+          used INTEGER DEFAULT 0
+        );
+        CREATE INDEX IF NOT EXISTS idx_pairing_code_active ON _pairing_codes (expires_at, used);
+      `);
+
+      // 8. Registro de Auditoría de Operaciones Offline/LAN (Idempotencia y Trazabilidad)
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS _operations_log (
+          operation_id TEXT PRIMARY KEY,
+          device_id TEXT NOT NULL,
+          employee_name TEXT NOT NULL,
+          type TEXT NOT NULL,
+          product_id TEXT,
+          quantity REAL DEFAULT 0,
+          payload_json TEXT NOT NULL,
+          status TEXT NOT NULL,
+          reason TEXT,
+          server_timestamp TEXT NOT NULL,
+          client_timestamp TEXT NOT NULL,
+          FOREIGN KEY (device_id) REFERENCES _devices (id) ON DELETE SET NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_ops_device ON _operations_log (device_id);
+        CREATE INDEX IF NOT EXISTS idx_ops_type ON _operations_log (type);
+        CREATE INDEX IF NOT EXISTS idx_ops_timestamp ON _operations_log (server_timestamp);
+      `);
+    }
   }
 ];
 

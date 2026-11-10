@@ -25,12 +25,24 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Pestañas Segmentadas
   const tabRecords = document.getElementById('tab-records');
   const tabAnalytics = document.getElementById('tab-analytics');
+  const tabDevices = document.getElementById('tab-devices');
   const tabAi = document.getElementById('tab-ai');
   const viewRecords = document.getElementById('view-records');
   const viewAnalytics = document.getElementById('view-analytics');
+  const viewDevices = document.getElementById('view-devices');
   const viewAi = document.getElementById('view-ai');
   const selectAnalyticsField = document.getElementById('select-analytics-field');
   const analyticsResults = document.getElementById('analytics-results');
+
+  // Elementos de la Vista de Dispositivos (V2.0.0)
+  const lanServerBadge = document.getElementById('lan-server-badge');
+  const btnGeneratePairingCode = document.getElementById('btn-generate-pairing-code');
+  const activePairingCard = document.getElementById('active-pairing-card');
+  const pairingCodeDisplay = document.getElementById('pairing-code-display');
+  const pairingCodeTimer = document.getElementById('pairing-code-timer');
+  const btnDismissPairingCode = document.getElementById('btn-dismiss-pairing-code');
+  const devicesTableBody = document.getElementById('devices-table-body');
+  const operationsLogBody = document.getElementById('operations-log-body');
 
   // Edición / Plan del Sistema
   const selectPlanTier = document.getElementById('select-plan-tier');
@@ -321,17 +333,191 @@ document.addEventListener('DOMContentLoaded', async () => {
     switchView('analytics');
     runAnalytics();
   });
+  tabDevices.addEventListener('click', () => {
+    switchView('devices');
+    loadDevicesView();
+  });
   tabAi.addEventListener('click', () => switchView('ai'));
 
   function switchView(viewName) {
     tabRecords.classList.toggle('active', viewName === 'records');
     tabAnalytics.classList.toggle('active', viewName === 'analytics');
+    tabDevices.classList.toggle('active', viewName === 'devices');
     tabAi.classList.toggle('active', viewName === 'ai');
 
     viewRecords.classList.toggle('active', viewName === 'records');
     viewAnalytics.classList.toggle('active', viewName === 'analytics');
+    viewDevices.classList.toggle('active', viewName === 'devices');
     viewAi.classList.toggle('active', viewName === 'ai');
   }
+
+  // Vista 3: Gestión de Dispositivos LAN (V2.0.0)
+  let pairingCountdownInterval = null;
+
+  async function loadDevicesView() {
+    try {
+      const lanStatus = await window.navaAPI.lan.getStatus();
+      lanServerBadge.textContent = lanStatus.isRunning
+        ? `Servidor LAN: ${lanStatus.host}:${lanStatus.port} (Activo)`
+        : 'Servidor LAN: Inactivo';
+      lanServerBadge.style.color = lanStatus.isRunning ? 'var(--color-success)' : 'var(--color-danger)';
+
+      await reloadDevicesTable();
+      await reloadOperationsLogTable();
+    } catch (err) {
+      console.error('Error cargando panel LAN:', err);
+    }
+  }
+
+  async function reloadDevicesTable() {
+    try {
+      const devices = await window.navaAPI.devices.list();
+      if (!devices || devices.length === 0) {
+        devicesTableBody.innerHTML = `
+          <tr>
+            <td colspan="5" style="text-align: center; color: var(--text-tertiary); padding: 20px;">
+              No hay dispositivos móviles vinculados todavía.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      devicesTableBody.innerHTML = devices.map((d) => {
+        const lastSeenDate = new Date(d.lastSeen).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        const isRevoked = d.status === 'REVOKED';
+
+        return `
+          <tr>
+            <td style="font-family: var(--font-mono); font-size: 11px; color: var(--text-primary);">${escapeHtml(d.id)}</td>
+            <td>
+              <span id="emp-name-${d.id}" style="font-weight: 500;">${escapeHtml(d.employeeName)}</span>
+              <button class="btn-icon-subtle btn-edit-emp" data-id="${d.id}" data-name="${escapeHtml(d.employeeName)}" title="Reasignar empleado" style="margin-left: 6px;">
+                ✏️
+              </button>
+            </td>
+            <td>
+              <span class="badge-cell ${d.status === 'ACTIVE' ? 'badge-true' : 'badge-false'}">
+                ${d.status === 'ACTIVE' ? 'Activo' : 'Revocado'}
+              </span>
+            </td>
+            <td style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">${lastSeenDate}</td>
+            <td>
+              <button class="btn-subtle btn-toggle-status" data-id="${d.id}" data-status="${isRevoked ? 'ACTIVE' : 'REVOKED'}" style="font-size: 10px; padding: 3px 8px;">
+                ${isRevoked ? 'Reactivar' : 'Revocar'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      devicesTableBody.querySelectorAll('.btn-edit-emp').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const deviceId = btn.getAttribute('data-id');
+          const currentName = btn.getAttribute('data-name');
+          const newName = prompt(`Reasignar empleado para el dispositivo ${deviceId}:`, currentName);
+          if (newName && newName.trim() && newName.trim() !== currentName) {
+            try {
+              await window.navaAPI.devices.reassign(deviceId, newName.trim());
+              await reloadDevicesTable();
+            } catch (err) {
+              alert('Error al reasignar: ' + err.message);
+            }
+          }
+        });
+      });
+
+      devicesTableBody.querySelectorAll('.btn-toggle-status').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const deviceId = btn.getAttribute('data-id');
+          const targetStatus = btn.getAttribute('data-status');
+          try {
+            await window.navaAPI.devices.setStatus(deviceId, targetStatus);
+            await reloadDevicesTable();
+          } catch (err) {
+            alert('Error actualizando estado: ' + err.message);
+          }
+        });
+      });
+    } catch (err) {
+      console.error('Error listando dispositivos:', err);
+    }
+  }
+
+  async function reloadOperationsLogTable() {
+    try {
+      const logs = await window.navaAPI.sync.getOperationsLog({ limit: 15 });
+      if (!logs || logs.length === 0) {
+        operationsLogBody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align: center; color: var(--text-tertiary); padding: 20px;">
+              Sin operaciones sincronizadas registradas.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      operationsLogBody.innerHTML = logs.map((l) => {
+        const timeStr = new Date(l.serverTimestamp).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const badgeClass = l.status === 'SYNCED' ? 'badge-true' : (l.status === 'CONFLICT' ? 'badge-false' : 'badge-money');
+
+        return `
+          <tr>
+            <td style="font-family: var(--font-mono); font-size: 11px;">${escapeHtml(l.operationId)}</td>
+            <td style="font-family: var(--font-mono); font-size: 11px;">${escapeHtml(l.deviceId)}</td>
+            <td>${escapeHtml(l.employeeName)}</td>
+            <td><strong style="color: var(--accent-primary); font-size: 11px;">${escapeHtml(l.type)}</strong></td>
+            <td>${escapeHtml(l.productId || '-')}</td>
+            <td style="font-family: var(--font-mono);">${l.quantity}</td>
+            <td>
+              <span class="badge-cell ${badgeClass}" title="${escapeHtml(l.reason || '')}">
+                ${escapeHtml(l.status)}
+              </span>
+            </td>
+            <td style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">${timeStr}</td>
+          </tr>
+        `;
+      }).join('');
+    } catch (err) {
+      console.error('Error listando auditoría:', err);
+    }
+  }
+
+  btnGeneratePairingCode.addEventListener('click', async () => {
+    try {
+      btnGeneratePairingCode.disabled = true;
+      const res = await window.navaAPI.devices.createPairingCode({ ttlSeconds: 600 });
+      pairingCodeDisplay.textContent = res.code;
+      activePairingCard.style.display = 'block';
+
+      let remaining = res.ttlSeconds;
+      if (pairingCountdownInterval) clearInterval(pairingCountdownInterval);
+
+      const updateTimer = () => {
+        const mins = Math.floor(remaining / 60);
+        const secs = remaining % 60;
+        pairingCodeTimer.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        if (remaining <= 0) {
+          clearInterval(pairingCountdownInterval);
+          pairingCodeDisplay.textContent = 'EXPIRADO';
+          pairingCodeTimer.textContent = '00:00';
+        }
+        remaining -= 1;
+      };
+      updateTimer();
+      pairingCountdownInterval = setInterval(updateTimer, 1000);
+    } catch (err) {
+      alert('Error generando código: ' + err.message);
+    } finally {
+      btnGeneratePairingCode.disabled = false;
+    }
+  });
+
+  btnDismissPairingCode.addEventListener('click', () => {
+    activePairingCard.style.display = 'none';
+    if (pairingCountdownInterval) clearInterval(pairingCountdownInterval);
+  });
 
   // Selector de Edición / Licencia
   selectPlanTier.addEventListener('change', () => {
