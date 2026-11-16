@@ -480,3 +480,4 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
     );
   }
 }
+

@@ -37,3 +37,12 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# Flutter & Android
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/android/.gradle/
+**/android/local.properties
+**/GeneratedPluginRegistrant.java
+*.apk
