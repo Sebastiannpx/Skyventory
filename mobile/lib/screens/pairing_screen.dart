@@ -68,7 +68,9 @@ class _PairingScreenState extends State<PairingScreen> {
     });
 
     try {
-      await PairingService.instance.processPairing(validation.normalizedCode);
+      await PairingService.instance.processPairing(
+        pairingCode: validation.normalizedCode,
+      );
       await IdentityService.instance.confirmPairing(
         rawPairingCode: validation.normalizedCode,
       );
