@@ -18,6 +18,7 @@ const { AnalyticsService } = require('../analytics/index');
 const { DeviceService } = require('../core/deviceService');
 const { SyncService } = require('../core/syncService');
 const { LanServer } = require('../core/lanServer');
+const QRCode = require('qrcode');
 
 let mainWindow = null;
 let dbManager = null;
@@ -167,7 +168,21 @@ function registerIpcHandlers() {
   });
 
   ipcMain.handle('devices:create-pairing-code', async (_event, { ttlSeconds } = {}) => {
-    return deviceService.createPairingCode(ttlSeconds);
+    const host = lanServer ? lanServer.getLocalIpAddress() : '127.0.0.1';
+    const port = lanServer ? lanServer.port : 43211;
+    const pairData = deviceService.createPairingCode(ttlSeconds, host, port);
+    let qrSvg = '';
+    try {
+      qrSvg = await QRCode.toString(pairData.qrPayload, {
+        type: 'svg',
+        margin: 1,
+        color: { dark: '#0f172a', light: '#ffffff' }
+      });
+    } catch (_) {}
+    return {
+      ...pairData,
+      qrSvg
+    };
   });
 
   ipcMain.handle('devices:list', async () => {
@@ -184,6 +199,19 @@ function registerIpcHandlers() {
 
   ipcMain.handle('sync:get-operations-log', async (_event, { limit, offset } = {}) => {
     return syncService.getOperationsLog({ limit, offset });
+  });
+
+  ipcMain.handle('sync:get-sales-cross-analysis', async () => {
+    return syncService.getSalesCrossAnalysis();
+  });
+
+  ipcMain.handle('utils:generate-qr-svg', async (_event, text) => {
+    if (!text) return '';
+    return QRCode.toString(text, {
+      type: 'svg',
+      margin: 1,
+      color: { dark: '#0f172a', light: '#ffffff' }
+    });
   });
 }
 

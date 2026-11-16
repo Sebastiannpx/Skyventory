@@ -40,9 +40,27 @@ document.addEventListener('DOMContentLoaded', async () => {
   const activePairingCard = document.getElementById('active-pairing-card');
   const pairingCodeDisplay = document.getElementById('pairing-code-display');
   const pairingCodeTimer = document.getElementById('pairing-code-timer');
+  const pairingQrContainer = document.getElementById('pairing-qr-container');
+  const pairingEndpointInfo = document.getElementById('pairing-endpoint-info');
   const btnDismissPairingCode = document.getElementById('btn-dismiss-pairing-code');
   const devicesTableBody = document.getElementById('devices-table-body');
   const operationsLogBody = document.getElementById('operations-log-body');
+
+  // Cruce de Datos de Ventas Móviles (LAN)
+  const btnRefreshSalesCross = document.getElementById('btn-refresh-sales-cross');
+  const kpiSalesAmount = document.getElementById('kpi-sales-amount');
+  const kpiSalesCount = document.getElementById('kpi-sales-count');
+  const kpiSalesEmployees = document.getElementById('kpi-sales-employees');
+  const salesCrossTableBody = document.getElementById('sales-cross-table-body');
+
+  // Modal Credencial y QR de Empleado
+  const modalEmployeeBadge = document.getElementById('modal-employee-badge');
+  const badgeQrContainer = document.getElementById('badge-qr-container');
+  const badgeEmployeeName = document.getElementById('badge-employee-name');
+  const badgeEmployeeCode = document.getElementById('badge-employee-code');
+  const badgeDeviceId = document.getElementById('badge-device-id');
+  const btnCloseModalBadge = document.getElementById('btn-close-modal-badge');
+  const btnDoneModalBadge = document.getElementById('btn-done-modal-badge');
 
   // Edición / Plan del Sistema
   const selectPlanTier = document.getElementById('select-plan-tier');
@@ -364,8 +382,59 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       await reloadDevicesTable();
       await reloadOperationsLogTable();
+      await reloadSalesCrossAnalysis();
     } catch (err) {
       console.error('Error cargando panel LAN:', err);
+    }
+  }
+
+  async function reloadSalesCrossAnalysis() {
+    try {
+      const data = await window.navaAPI.sync.getSalesCrossAnalysis();
+      if (!data) return;
+
+      if (kpiSalesAmount) {
+        kpiSalesAmount.textContent = `$${data.totalAmount.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      }
+      if (kpiSalesCount) {
+        kpiSalesCount.textContent = data.totalSales.toString();
+      }
+      if (kpiSalesEmployees) {
+        kpiSalesEmployees.textContent = data.activeEmployeesCount.toString();
+      }
+
+      if (!salesCrossTableBody) return;
+
+      if (!data.byEmployee || data.byEmployee.length === 0) {
+        salesCrossTableBody.innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align: center; color: var(--text-tertiary); padding: 16px;">
+              Aún no se han recibido ventas sincronizadas desde el móvil.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      salesCrossTableBody.innerHTML = data.byEmployee.map((emp) => {
+        const lastSaleDate = emp.lastSale ? new Date(emp.lastSale).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : 'N/A';
+        return `
+          <tr>
+            <td style="font-weight: 600; color: var(--text-primary);">${escapeHtml(emp.employeeName)}</td>
+            <td>
+              <span class="badge-pill" style="font-family: var(--font-mono); font-size: 11px; color: var(--accent-primary); border-color: var(--accent-primary);">
+                ${escapeHtml(emp.employeeCode)}
+              </span>
+            </td>
+            <td style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">${escapeHtml(emp.deviceId)}</td>
+            <td style="font-family: var(--font-mono); font-weight: 600; color: var(--accent-primary);">${emp.salesCount}</td>
+            <td style="font-family: var(--font-mono); font-weight: 700; color: var(--color-success);">$${emp.totalAmount.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            <td style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">${lastSaleDate}</td>
+          </tr>
+        `;
+      }).join('');
+    } catch (err) {
+      console.error('Error cargando cruce de ventas:', err);
     }
   }
 
@@ -375,7 +444,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (!devices || devices.length === 0) {
         devicesTableBody.innerHTML = `
           <tr>
-            <td colspan="5" style="text-align: center; color: var(--text-tertiary); padding: 20px;">
+            <td colspan="6" style="text-align: center; color: var(--text-tertiary); padding: 20px;">
               No hay dispositivos móviles vinculados todavía.
             </td>
           </tr>
@@ -386,6 +455,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       devicesTableBody.innerHTML = devices.map((d) => {
         const lastSeenDate = new Date(d.lastSeen).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
         const isRevoked = d.status === 'REVOKED';
+        const empCode = d.employeeCode || 'N/A';
 
         return `
           <tr>
@@ -397,12 +467,20 @@ document.addEventListener('DOMContentLoaded', async () => {
               </button>
             </td>
             <td>
+              <span class="badge-pill" style="font-family: var(--font-mono); font-size: 11px; color: var(--accent-primary); border-color: var(--accent-primary);">
+                ${escapeHtml(empCode)}
+              </span>
+            </td>
+            <td>
               <span class="badge-cell ${d.status === 'ACTIVE' ? 'badge-true' : 'badge-false'}">
                 ${d.status === 'ACTIVE' ? 'Activo' : 'Revocado'}
               </span>
             </td>
             <td style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">${lastSeenDate}</td>
-            <td>
+            <td style="display: flex; gap: 6px; align-items: center;">
+              <button class="btn-subtle btn-view-badge" data-id="${d.id}" data-name="${escapeHtml(d.employeeName)}" data-code="${escapeHtml(empCode)}" style="font-size: 10px; padding: 3px 8px; color: var(--accent-primary);">
+                Ver QR
+              </button>
               <button class="btn-subtle btn-toggle-status" data-id="${d.id}" data-status="${isRevoked ? 'ACTIVE' : 'REVOKED'}" style="font-size: 10px; padding: 3px 8px;">
                 ${isRevoked ? 'Reactivar' : 'Revocar'}
               </button>
@@ -420,10 +498,40 @@ document.addEventListener('DOMContentLoaded', async () => {
             try {
               await window.navaAPI.devices.reassign(deviceId, newName.trim());
               await reloadDevicesTable();
+              await reloadSalesCrossAnalysis();
             } catch (err) {
               alert('Error al reasignar: ' + err.message);
             }
           }
+        });
+      });
+
+      devicesTableBody.querySelectorAll('.btn-view-badge').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const deviceId = btn.getAttribute('data-id');
+          const empName = btn.getAttribute('data-name');
+          const empCode = btn.getAttribute('data-code');
+
+          badgeEmployeeName.textContent = empName;
+          badgeEmployeeCode.textContent = empCode;
+          badgeDeviceId.textContent = deviceId;
+
+          const qrContent = JSON.stringify({
+            type: 'SKYVENTORY_EMPLOYEE',
+            employeeCode: empCode,
+            employeeName: empName,
+            deviceId: deviceId,
+            status: 'ACTIVE'
+          });
+
+          try {
+            const svg = await window.navaAPI.utils.generateQrSvg(qrContent);
+            badgeQrContainer.innerHTML = svg;
+          } catch (_) {
+            badgeQrContainer.innerHTML = '<span style="color:#ef4444;font-size:11px;">Error QR</span>';
+          }
+
+          modalEmployeeBadge.style.display = 'flex';
         });
       });
 
@@ -489,6 +597,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       btnGeneratePairingCode.disabled = true;
       const res = await window.navaAPI.devices.createPairingCode({ ttlSeconds: 600 });
       pairingCodeDisplay.textContent = res.code;
+      if (pairingEndpointInfo) {
+        pairingEndpointInfo.textContent = `Endpoint LAN: http://${res.host || '127.0.0.1'}:${res.port || 43211}`;
+      }
+      if (pairingQrContainer) {
+        pairingQrContainer.innerHTML = res.qrSvg || '<span style="font-size:10px;color:#94a3b8;">Cargando QR...</span>';
+      }
       activePairingCard.style.display = 'block';
 
       let remaining = res.ttlSeconds;
@@ -518,6 +632,32 @@ document.addEventListener('DOMContentLoaded', async () => {
     activePairingCard.style.display = 'none';
     if (pairingCountdownInterval) clearInterval(pairingCountdownInterval);
   });
+
+  if (btnRefreshSalesCross) {
+    btnRefreshSalesCross.addEventListener('click', async () => {
+      btnRefreshSalesCross.disabled = true;
+      btnRefreshSalesCross.textContent = '↻ Cargando...';
+      try {
+        await reloadSalesCrossAnalysis();
+        await reloadOperationsLogTable();
+      } finally {
+        btnRefreshSalesCross.disabled = false;
+        btnRefreshSalesCross.textContent = '↻ Actualizar Cruce';
+      }
+    });
+  }
+
+  // Cerrar Modal Credencial
+  if (btnCloseModalBadge) {
+    btnCloseModalBadge.addEventListener('click', () => {
+      modalEmployeeBadge.style.display = 'none';
+    });
+  }
+  if (btnDoneModalBadge) {
+    btnDoneModalBadge.addEventListener('click', () => {
+      modalEmployeeBadge.style.display = 'none';
+    });
+  }
 
   // Selector de Edición / Licencia
   selectPlanTier.addEventListener('change', () => {

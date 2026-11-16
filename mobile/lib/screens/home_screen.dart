@@ -5,6 +5,8 @@ import '../models/pending_operation.dart';
 import '../services/identity_service.dart';
 import '../services/sync_service.dart';
 import '../widgets/status_badge.dart';
+import 'new_sale_screen.dart';
+import 'profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -102,6 +104,15 @@ class _HomeScreenState extends State<HomeScreen> {
         title: const Text('SKYVENTORY'),
         centerTitle: false,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.account_circle_outlined, color: AppTheme.textPrimary),
+            tooltip: 'Ver Perfil y QR',
+            onPressed: () {
+              Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => const ProfileScreen()))
+                  .then((_) => _loadState());
+            },
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 16.0),
             child: StatusBadge(
@@ -116,62 +127,94 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Ficha de identidad permanente
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16.0),
-                decoration: BoxDecoration(
-                  color: AppTheme.surface,
+              // Ficha de identidad permanente (tocable para ir a Perfil)
+              Material(
+                color: AppTheme.surface,
+                borderRadius: BorderRadius.circular(12),
+                child: InkWell(
+                  onTap: () {
+                    Navigator.of(context)
+                        .push(MaterialPageRoute(builder: (_) => const ProfileScreen()))
+                        .then((_) => _loadState());
+                  },
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.border),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16.0),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppTheme.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Text(
-                            employeeName,
-                            style: const TextStyle(
-                              color: AppTheme.textPrimary,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                employeeName,
+                                style: const TextStyle(
+                                  color: AppTheme.textPrimary,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.surfaceElevated,
+                                    borderRadius: BorderRadius.circular(4),
+                                    border: Border.all(color: AppTheme.border),
+                                  ),
+                                  child: const Text(
+                                    'OPERADOR',
+                                    style: TextStyle(
+                                      color: AppTheme.textTertiary,
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.8,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                const Icon(Icons.qr_code_2_rounded, size: 20, color: AppTheme.primary),
+                              ],
+                            ),
+                          ],
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: AppTheme.surfaceElevated,
-                            borderRadius: BorderRadius.circular(4),
-                            border: Border.all(color: AppTheme.border),
-                          ),
-                          child: const Text(
-                            'OPERADOR',
-                            style: TextStyle(
-                              color: AppTheme.textTertiary,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.8,
+                        const SizedBox(height: 6),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Dispositivo $deviceId',
+                              style: const TextStyle(
+                                color: AppTheme.textSecondary,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                fontFamily: 'Courier',
+                              ),
                             ),
-                          ),
+                            if (_identity?.employeeCode.isNotEmpty == true)
+                              Text(
+                                _identity!.employeeCode,
+                                style: const TextStyle(
+                                  color: AppTheme.primary,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  fontFamily: 'Courier',
+                                ),
+                              ),
+                          ],
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Dispositivo $deviceId',
-                      style: const TextStyle(
-                        color: AppTheme.textSecondary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        fontFamily: 'Courier',
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
 
@@ -192,7 +235,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     _buildOperationButton(
                       label: 'Nueva venta',
                       icon: Icons.shopping_cart_outlined,
-                      onTap: () => _recordSampleOperation(OperationType.sale, 'Nueva venta'),
+                      onTap: () {
+                        Navigator.of(context)
+                            .push(MaterialPageRoute(builder: (_) => const NewSaleScreen()))
+                            .then((_) => _loadState());
+                      },
                     ),
                     const SizedBox(height: 12),
                     _buildOperationButton(
@@ -210,10 +257,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
 
-              // Pie con contador de operaciones pendientes de sincronización LAN
+              // Pie con contador y botón de sincronización directa por LAN
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
                   color: AppTheme.surfaceElevated,
                   borderRadius: BorderRadius.circular(10),
@@ -222,37 +269,66 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Row(
+                    Row(
                       children: [
-                        Icon(Icons.sync_rounded, size: 18, color: AppTheme.textSecondary),
-                        SizedBox(width: 8),
-                        Text(
-                          'Operaciones pendientes:',
+                        const Icon(Icons.sync_rounded, size: 18, color: AppTheme.textSecondary),
+                        const SizedBox(width: 8),
+                        const Text(
+                          'Pendientes:',
                           style: TextStyle(
                             color: AppTheme.textSecondary,
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: _pendingCount > 0
+                                ? AppTheme.statusOffline.withOpacity(0.2)
+                                : AppTheme.border,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            '$_pendingCount',
+                            style: TextStyle(
+                              color: _pendingCount > 0 ? AppTheme.statusOffline : AppTheme.textPrimary,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              fontFamily: 'Courier',
+                            ),
+                          ),
+                        ),
                       ],
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: _pendingCount > 0
-                            ? AppTheme.statusOffline.withOpacity(0.2)
-                            : AppTheme.border,
-                        borderRadius: BorderRadius.circular(12),
+                    ElevatedButton.icon(
+                      icon: const Icon(Icons.wifi_protected_setup_rounded, size: 16),
+                      label: const Text('Enviar al PC', style: TextStyle(fontSize: 12)),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.primary,
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: Text(
-                        '$_pendingCount',
-                        style: TextStyle(
-                          color: _pendingCount > 0 ? AppTheme.statusOffline : AppTheme.textPrimary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          fontFamily: 'Courier',
-                        ),
-                      ),
+                      onPressed: () async {
+                        final synced = await DesktopSyncService.instance.syncPending();
+                        await _loadState();
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              backgroundColor: AppTheme.surfaceElevated,
+                              content: Text(
+                                synced > 0
+                                    ? '$synced operación(es) enviada(s) al PC exitosamente.'
+                                    : 'Sin operaciones pendientes o no se pudo conectar al PC por LAN.',
+                                style: const TextStyle(color: AppTheme.textPrimary, fontSize: 13),
+                              ),
+                              duration: const Duration(seconds: 2),
+                            ),
+                          );
+                        }
+                      },
                     ),
                   ],
                 ),

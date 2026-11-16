@@ -12,6 +12,7 @@ class AppConstants {
   // Claves de persistencia local
   static const String keyDeviceId = 'sk_device_id';
   static const String keyEmployeeName = 'sk_employee_name';
+  static const String keyEmployeeCode = 'sk_employee_code';
   static const String keyIsPaired = 'sk_is_paired';
   static const String keyPairedAt = 'sk_paired_at';
   static const String keyLastSyncAt = 'sk_last_sync_at';

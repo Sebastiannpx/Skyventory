@@ -235,20 +235,79 @@
             </div>
           </div>
 
-          <!-- Código Activo de Vinculación -->
+          <!-- Código Activo de Vinculación y Código QR -->
           <div id="active-pairing-card" class="analytics-report-card" style="display: none; margin-bottom: 20px; border: 1px solid var(--accent-primary);">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <div>
-                <span class="badge-pill" style="margin-bottom: 6px;">CÓDIGO DE EMPAREJAMIENTO TEMPORAL (24 CARACTERES)</span>
-                <h2 id="pairing-code-display" style="font-family: var(--font-mono); letter-spacing: 2px; color: var(--accent-primary); font-size: 22px; margin: 8px 0;">
-                  XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
-                </h2>
-                <p style="font-size: 12px; color: var(--text-secondary);">
-                  Introduce este código en Skyventory Mobile. Expira en <strong id="pairing-code-timer">10:00</strong>.
-                </p>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 20px;">
+              <div style="display: flex; gap: 20px; align-items: center;">
+                <div id="pairing-qr-container" style="background: #ffffff; padding: 10px; border-radius: 8px; width: 140px; height: 140px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                  <!-- SVG del QR generado dinámicamente -->
+                </div>
+                <div>
+                  <span class="badge-pill" style="margin-bottom: 6px;">VINCULACIÓN INMEDIATA (ESCANEA EL QR O INGRESA EL CÓDIGO)</span>
+                  <h2 id="pairing-code-display" style="font-family: var(--font-mono); letter-spacing: 2px; color: var(--accent-primary); font-size: 22px; margin: 8px 0;">
+                    XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
+                  </h2>
+                  <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">
+                    Escanea este QR desde Skyventory Mobile o introduce el código. Expira en <strong id="pairing-code-timer">10:00</strong>.
+                  </p>
+                  <p id="pairing-endpoint-info" style="font-size: 11px; color: var(--color-success); font-family: var(--font-mono);">
+                    Endpoint LAN: http://127.0.0.1:43211
+                  </p>
+                </div>
               </div>
               <button id="btn-dismiss-pairing-code" class="btn-ghost" style="font-size: 11px;">Cerrar</button>
             </div>
+          </div>
+
+          <!-- Cruce de Datos de Ventas Móviles (LAN) -->
+          <div style="margin-top: 20px; margin-bottom: 24px; padding: 16px; background: rgba(15, 23, 42, 0.4); border-radius: 12px; border: 1px solid var(--border-color);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+              <div>
+                <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0;">Cruce de Datos: Ventas Registradas por LAN</h3>
+                <p style="font-size: 12px; color: var(--text-secondary); margin: 2px 0 0 0;">Consolidado de ventas enviadas desde terminales móviles y asociadas a cada empleado.</p>
+              </div>
+              <button id="btn-refresh-sales-cross" class="btn-ghost" style="font-size: 11px; padding: 4px 10px;">
+                ↻ Actualizar Cruce
+              </button>
+            </div>
+
+            <!-- KPIs de Ventas -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px;">
+              <div class="kpi-mini-card" style="background: var(--surface-elevated); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color);">
+                <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase;">Total Facturado Móvil</span>
+                <h4 id="kpi-sales-amount" style="font-size: 20px; color: var(--color-success); margin: 4px 0 0 0; font-family: var(--font-mono);">$0.00</h4>
+              </div>
+              <div class="kpi-mini-card" style="background: var(--surface-elevated); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color);">
+                <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase;">Ventas Sincronizadas</span>
+                <h4 id="kpi-sales-count" style="font-size: 20px; color: var(--accent-primary); margin: 4px 0 0 0; font-family: var(--font-mono);">0</h4>
+              </div>
+              <div class="kpi-mini-card" style="background: var(--surface-elevated); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color);">
+                <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase;">Vendedores Activos</span>
+                <h4 id="kpi-sales-employees" style="font-size: 20px; color: var(--text-primary); margin: 4px 0 0 0; font-family: var(--font-mono);">0</h4>
+              </div>
+            </div>
+
+            <!-- Tabla de Cruce por Empleado -->
+            <h4 style="font-size: 13px; color: var(--text-primary); margin-bottom: 8px;">Rendimiento y Cruce por Empleado</h4>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Empleado</th>
+                  <th>Código Único</th>
+                  <th>Terminal ID</th>
+                  <th>Ventas</th>
+                  <th>Total Facturado</th>
+                  <th>Última Venta</th>
+                </tr>
+              </thead>
+              <tbody id="sales-cross-table-body">
+                <tr>
+                  <td colspan="6" style="text-align: center; color: var(--text-tertiary); padding: 16px;">
+                    Aún no se han recibido ventas sincronizadas desde el móvil.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
           <!-- Tabla de Dispositivos Registrados -->
@@ -259,6 +318,7 @@
                 <tr>
                   <th>Device ID</th>
                   <th>Empleado Asignado</th>
+                  <th>Código Único</th>
                   <th>Estado</th>
                   <th>Última Conexión</th>
                   <th>Acciones</th>
@@ -266,7 +326,7 @@
               </thead>
               <tbody id="devices-table-body">
                 <tr>
-                  <td colspan="5" style="text-align: center; color: var(--text-tertiary); padding: 20px;">
+                  <td colspan="6" style="text-align: center; color: var(--text-tertiary); padding: 20px;">
                     No hay dispositivos móviles vinculados todavía.
                   </td>
                 </tr>
@@ -424,6 +484,40 @@
       <div class="modal-card-footer">
         <button type="button" class="btn-ghost" id="btn-cancel-modal-record">Cancelar</button>
         <button type="button" class="btn-primary" id="btn-save-record">Registrar en SQLite</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CREDENCIAL Y QR DE EMPLEADO -->
+  <div id="modal-employee-badge" class="modal-backdrop" style="display: none;">
+    <div class="modal-card" style="max-width: 440px; text-align: center;">
+      <div class="modal-card-header">
+        <h2 class="modal-card-title">Credencial de Empleado</h2>
+        <button class="modal-close-btn" id="btn-close-modal-badge">&times;</button>
+      </div>
+      <div class="modal-card-body" style="padding: 24px 20px;">
+        <div style="background: #ffffff; border-radius: 12px; padding: 16px; display: inline-block; box-shadow: 0 4px 14px rgba(0,0,0,0.2); margin-bottom: 16px;">
+          <div id="badge-qr-container" style="width: 180px; height: 180px; display: flex; align-items: center; justify-content: center;">
+            <!-- SVG del QR del empleado -->
+          </div>
+        </div>
+        <h3 id="badge-employee-name" style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin: 0 0 4px 0;">
+          Nombre Empleado
+        </h3>
+        <div style="display: flex; justify-content: center; gap: 8px; margin-bottom: 12px;">
+          <span id="badge-employee-code" class="badge-pill" style="font-size: 13px; font-family: var(--font-mono); color: var(--accent-primary); border-color: var(--accent-primary);">
+            XX-00000
+          </span>
+          <span id="badge-device-id" class="badge-pill" style="font-size: 13px; font-family: var(--font-mono); color: var(--text-secondary);">
+            SV-XXXXXXXX
+          </span>
+        </div>
+        <p style="font-size: 12px; color: var(--text-secondary); margin: 0;">
+          Este código QR es el identificador permanente asignado a este empleado y terminal para sincronización y auditoría en Skyventory.
+        </p>
+      </div>
+      <div class="modal-card-footer" style="justify-content: center;">
+        <button type="button" class="btn-ghost" id="btn-done-modal-badge">Cerrar</button>
       </div>
     </div>
   </div>

@@ -134,6 +134,15 @@ const MIGRATIONS = [
         CREATE INDEX IF NOT EXISTS idx_ops_timestamp ON _operations_log (server_timestamp);
       `);
     }
+  },
+  {
+    version: 3,
+    name: 'employee_codes_and_sales_cross',
+    up: (db) => {
+      try {
+        db.exec('ALTER TABLE _devices ADD COLUMN employee_code TEXT;');
+      } catch (_) {}
+    }
   }
 ];
 

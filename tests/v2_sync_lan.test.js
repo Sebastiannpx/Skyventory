@@ -227,5 +227,77 @@ test('V2.0.0 - Suite Integral Desktop ↔ Mobile LAN Sync', async (t) => {
       await server.stop();
     }
   });
+
+  await t.test('Caso K: Código único de empleado (iniciales + número) y QR de pairing', () => {
+    // Probar generación estática determinista
+    const code1 = DeviceService.generateEmployeeCode('Joel Navas', 'SV-DEV0001');
+    assert.match(code1, /^JN-\d{5}$/, 'Debe tener formato JN-XXXXX');
+
+    const code2 = DeviceService.generateEmployeeCode('Ana Gómez Pérez', 'SV-DEV0002');
+    assert.match(code2, /^AG-\d{5}$/, 'Debe tener formato AG-XXXXX');
+
+    // Mismo empleado y dispositivo debe generar el mismo código (determinismo estricto)
+    assert.equal(DeviceService.generateEmployeeCode('Joel Navas', 'SV-DEV0001'), code1);
+
+    // Pairing con QR payload
+    const pairObj = deviceService.createPairingCode(300, '192.168.1.50', 43211);
+    assert.ok(pairObj.qrPayload, 'Debe incluir payload QR');
+    const parsedQr = JSON.parse(pairObj.qrPayload);
+    assert.equal(parsedQr.type, 'SKYVENTORY_PAIR');
+    assert.equal(parsedQr.code, pairObj.code);
+    assert.equal(parsedQr.host, '192.168.1.50');
+    assert.equal(parsedQr.port, 43211);
+
+    const pairRes = deviceService.pairDevice({
+      rawCode: pairObj.code,
+      deviceId: 'SV-DEV0001',
+      employeeName: 'Joel Navas'
+    });
+    assert.equal(pairRes.employeeCode, code1);
+  });
+
+  await t.test('Caso L: Cruce de datos de ventas por empleado y terminal (getSalesCrossAnalysis)', () => {
+    const dev = deviceService.authenticateDevice('SV-DEV0001', deviceService.getDeviceById('SV-DEV0001').pairingToken || dbManager.connect().prepare('SELECT pairing_token FROM _devices WHERE id = ?').get('SV-DEV0001').pairing_token);
+    assert.ok(dev);
+
+    // Enviar dos ventas con detalles de precio y total
+    syncService.processOperationsBatch(dev, [
+      {
+        operation_id: 'SALE-TEST-001',
+        type: OPERATION_TYPES.SALE,
+        product_id: 'JOY-100',
+        quantity: 2,
+        payload: {
+          product_name: 'Anillo Oro 18k',
+          quantity: 2,
+          unit_price: 500,
+          total_amount: 1000,
+          employee_code: 'JN-48192'
+        }
+      },
+      {
+        operation_id: 'SALE-TEST-002',
+        type: OPERATION_TYPES.SALE,
+        product_id: 'JOY-100',
+        quantity: 1,
+        payload: {
+          product_name: 'Anillo Oro 18k',
+          quantity: 1,
+          unit_price: 500,
+          total_amount: 500,
+          employee_code: 'JN-48192'
+        }
+      }
+    ]);
+
+    const crossAnalysis = syncService.getSalesCrossAnalysis();
+    assert.ok(crossAnalysis.totalSales >= 3, 'Debe registrar las ventas acumuladas');
+    assert.ok(crossAnalysis.totalAmount >= 1500, 'Total recaudado debe acumular los montos');
+    assert.ok(crossAnalysis.byEmployee.length >= 1, 'Debe agrupar por empleado');
+    const joelSales = crossAnalysis.byEmployee.find(e => e.employeeName === 'Joel Navas');
+    assert.ok(joelSales, 'Debe encontrar el empleado Joel Navas en el cruce');
+    assert.equal(joelSales.salesCount, 2);
+    assert.equal(joelSales.totalAmount, 1500);
+  });
 });
 

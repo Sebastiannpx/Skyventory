@@ -55,7 +55,18 @@ class _PairingScreenState extends State<PairingScreen> {
       _errorMessage = null;
     });
 
-    final validation = PairingService.instance.validate(_codeController.text);
+    final qrData = PairingService.instance.parseQrPayload(_codeController.text);
+    final targetCode = qrData != null && qrData['code'] != null
+        ? qrData['code'] as String
+        : _codeController.text;
+    final targetHost = qrData != null && qrData['host'] != null
+        ? qrData['host'] as String
+        : '127.0.0.1';
+    final targetPort = qrData != null && qrData['port'] != null
+        ? qrData['port'] as int
+        : 43211;
+
+    final validation = PairingService.instance.validate(targetCode);
     if (!validation.isValid) {
       setState(() {
         _errorMessage = validation.errorMessage;
@@ -70,9 +81,13 @@ class _PairingScreenState extends State<PairingScreen> {
     try {
       await PairingService.instance.processPairing(
         pairingCode: validation.normalizedCode,
+        host: targetHost,
+        port: targetPort,
       );
       await IdentityService.instance.confirmPairing(
         rawPairingCode: validation.normalizedCode,
+        desktopHost: targetHost,
+        desktopPort: targetPort,
       );
 
       if (mounted) {

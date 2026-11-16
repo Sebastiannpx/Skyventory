@@ -1,6 +1,7 @@
 class DeviceIdentity {
   final String deviceId;
   final String employeeName;
+  final String employeeCode;
   final bool isPaired;
   final String? pairingToken;
   final DateTime? pairedAt;
@@ -10,6 +11,7 @@ class DeviceIdentity {
   const DeviceIdentity({
     required this.deviceId,
     required this.employeeName,
+    this.employeeCode = '',
     required this.isPaired,
     this.pairingToken,
     this.pairedAt,
@@ -23,6 +25,7 @@ class DeviceIdentity {
     return {
       'deviceId': deviceId,
       'employeeName': employeeName,
+      'employeeCode': employeeCode,
       'isPaired': isPaired,
       'pairingToken': pairingToken,
       'pairedAt': pairedAt?.toIso8601String(),
@@ -35,6 +38,7 @@ class DeviceIdentity {
     return DeviceIdentity(
       deviceId: map['deviceId'] as String? ?? '',
       employeeName: map['employeeName'] as String? ?? '',
+      employeeCode: map['employeeCode'] as String? ?? '',
       isPaired: map['isPaired'] as bool? ?? false,
       pairingToken: map['pairingToken'] as String?,
       pairedAt: map['pairedAt'] != null
@@ -48,6 +52,7 @@ class DeviceIdentity {
   DeviceIdentity copyWith({
     String? deviceId,
     String? employeeName,
+    String? employeeCode,
     bool? isPaired,
     String? pairingToken,
     DateTime? pairedAt,
@@ -57,6 +62,7 @@ class DeviceIdentity {
     return DeviceIdentity(
       deviceId: deviceId ?? this.deviceId,
       employeeName: employeeName ?? this.employeeName,
+      employeeCode: employeeCode ?? this.employeeCode,
       isPaired: isPaired ?? this.isPaired,
       pairingToken: pairingToken ?? this.pairingToken,
       pairedAt: pairedAt ?? this.pairedAt,

@@ -48,6 +48,10 @@ contextBridge.exposeInMainWorld('navaAPI', {
     setStatus: (deviceId, status) => ipcRenderer.invoke('devices:set-status', { deviceId, status })
   },
   sync: {
-    getOperationsLog: (options = {}) => ipcRenderer.invoke('sync:get-operations-log', options)
+    getOperationsLog: (options = {}) => ipcRenderer.invoke('sync:get-operations-log', options),
+    getSalesCrossAnalysis: () => ipcRenderer.invoke('sync:get-sales-cross-analysis')
+  },
+  utils: {
+    generateQrSvg: (text) => ipcRenderer.invoke('utils:generate-qr-svg', text)
   }
 });

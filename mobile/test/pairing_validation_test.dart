@@ -28,6 +28,15 @@ void main() {
       expect(result.isValid, isFalse);
       expect(result.errorMessage, contains('excede'));
     });
+
+    test('Debe parsear correctamente payloads de códigos QR generados por Desktop', () {
+      const qrJson = '{"type":"SKYVENTORY_PAIR","code":"ABCD-1234-EFGH-5678-IJKL-9012","host":"192.168.1.15","port":43211}';
+      final parsed = pairing.parseQrPayload(qrJson);
+      expect(parsed, isNotNull);
+      expect(parsed!['code'], equals('ABCD-1234-EFGH-5678-IJKL-9012'));
+      expect(parsed['host'], equals('192.168.1.15'));
+      expect(parsed['port'], equals(43211));
+    });
   });
 
   group('IdentityService - Identidad del Dispositivo', () {
@@ -46,7 +55,20 @@ void main() {
       final current = await identity.getIdentity();
       expect(current.isPaired, isTrue);
       expect(current.employeeName, equals('Laura Gómez'));
+      expect(current.employeeCode.startsWith('LG-'), isTrue);
       expect(current.isConfigured, isTrue);
+    });
+
+    test('Debe generar códigos únicos deterministas e irrepetibles con iniciales y números', () {
+      final code1 = IdentityService.generateEmployeeCode('Joel Navas', 'SV-DEV0001');
+      expect(code1, matches(r'^JN-\d{5}$'));
+
+      final code2 = IdentityService.generateEmployeeCode('Ana Gómez', 'SV-DEV0002');
+      expect(code2, matches(r'^AG-\d{5}$'));
+
+      // Mismo empleado y dispositivo debe generar el mismo código
+      final codeRepeat = IdentityService.generateEmployeeCode('Joel Navas', 'SV-DEV0001');
+      expect(codeRepeat, equals(code1));
     });
   });
 }

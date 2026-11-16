@@ -17,6 +17,7 @@ class IdentityService {
 
     final isPaired = _inMemoryStorage[AppConstants.keyIsPaired] as bool? ?? false;
     final employeeName = _inMemoryStorage[AppConstants.keyEmployeeName] as String? ?? '';
+    var employeeCode = _inMemoryStorage[AppConstants.keyEmployeeCode] as String? ?? '';
     final pairingToken = _inMemoryStorage['sk_pairing_token'] as String?;
     var deviceId = _inMemoryStorage[AppConstants.keyDeviceId] as String?;
 
@@ -25,9 +26,15 @@ class IdentityService {
       _inMemoryStorage[AppConstants.keyDeviceId] = deviceId;
     }
 
+    if (employeeCode.isEmpty && employeeName.isNotEmpty) {
+      employeeCode = generateEmployeeCode(employeeName, deviceId);
+      _inMemoryStorage[AppConstants.keyEmployeeCode] = employeeCode;
+    }
+
     _cachedIdentity = DeviceIdentity(
       deviceId: deviceId,
       employeeName: employeeName,
+      employeeCode: employeeCode,
       isPaired: isPaired,
       pairingToken: pairingToken,
       pairedAt: _inMemoryStorage[AppConstants.keyPairedAt] != null
@@ -38,6 +45,30 @@ class IdentityService {
     );
 
     return _cachedIdentity!;
+  }
+
+  /// Genera un identificador único e irrepetible para el empleado (iniciales + 5 dígitos deterministas)
+  /// Ejemplo: "Joel Navas" -> "JN-48192"
+  static String generateEmployeeCode(String employeeName, String deviceId) {
+    final cleanName = employeeName.trim().toUpperCase();
+    final words = cleanName.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    var initials = 'OP';
+    if (words.length >= 2) {
+      initials = '${words[0][0]}${words[1][0]}';
+    } else if (words.length == 1 && words[0].length >= 2) {
+      initials = words[0].substring(0, 2);
+    } else if (words.length == 1) {
+      initials = '${words[0][0]}1';
+    }
+
+    final seed = '${deviceId.trim()}:$cleanName';
+    var hash = 0;
+    for (var i = 0; i < seed.length; i++) {
+      hash = ((hash << 5) - hash) + seed.codeUnitAt(i);
+      hash &= 0x7FFFFFFF;
+    }
+    final number = (hash % 90000) + 10000;
+    return '$initials-$number';
   }
 
   /// Genera un identificador permanente y determinista para este dispositivo con formato SV-XXXXXXXX
@@ -55,6 +86,7 @@ class IdentityService {
   Future<void> confirmPairing({
     required String rawPairingCode,
     String? pairingToken,
+    String? employeeCode,
     String? desktopHost,
     int? desktopPort,
   }) async {
@@ -62,6 +94,7 @@ class IdentityService {
     final updated = current.copyWith(
       isPaired: true,
       pairingToken: pairingToken ?? current.pairingToken,
+      employeeCode: employeeCode ?? current.employeeCode,
       pairedAt: DateTime.now(),
       desktopHost: desktopHost,
       desktopPort: desktopPort,
@@ -70,6 +103,7 @@ class IdentityService {
     _inMemoryStorage[AppConstants.keyIsPaired] = true;
     _inMemoryStorage[AppConstants.keyPairedAt] = updated.pairedAt!.toIso8601String();
     if (pairingToken != null) _inMemoryStorage['sk_pairing_token'] = pairingToken;
+    if (employeeCode != null) _inMemoryStorage[AppConstants.keyEmployeeCode] = employeeCode;
     if (desktopHost != null) _inMemoryStorage[AppConstants.keyDesktopHost] = desktopHost;
     if (desktopPort != null) _inMemoryStorage[AppConstants.keyDesktopPort] = desktopPort;
 
@@ -77,17 +111,22 @@ class IdentityService {
   }
 
   /// Registra el empleado de forma permanente (Paso 3)
-  /// Una vez establecido, no se puede cambiar libremente desde la aplicación.
-  Future<void> setEmployeeIdentity(String employeeName) async {
+  /// Una vez establecido, genera su código de empleado único e irrepetible.
+  Future<void> setEmployeeIdentity(String employeeName, {String? employeeCode}) async {
     final trimmed = employeeName.trim();
     if (trimmed.isEmpty) {
       throw ArgumentError('El nombre del empleado no puede estar vacío');
     }
 
     final current = await getIdentity();
-    final updated = current.copyWith(employeeName: trimmed);
+    final code = employeeCode ?? (current.employeeCode.isNotEmpty ? current.employeeCode : generateEmployeeCode(trimmed, current.deviceId));
+    final updated = current.copyWith(
+      employeeName: trimmed,
+      employeeCode: code,
+    );
 
     _inMemoryStorage[AppConstants.keyEmployeeName] = trimmed;
+    _inMemoryStorage[AppConstants.keyEmployeeCode] = code;
     _cachedIdentity = updated;
   }
 

@@ -25,6 +25,9 @@ dependencies:
   # Red local y comunicación con Desktop (HTTP/WebSockets/mDNS LAN)
   http: ^1.2.2
 
+  # Renderizado de códigos QR offline
+  qr_flutter: ^4.1.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -35,6 +35,25 @@ class PairingService {
   static final PairingService instance = PairingService._internal();
   PairingService._internal();
 
+  /// Analiza si la entrada es un payload QR (JSON) o un código directo
+  Map<String, dynamic>? parseQrPayload(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+      try {
+        final decoded = jsonDecode(trimmed);
+        if (decoded is Map<String, dynamic>) {
+          return {
+            'code': decoded['code'] as String?,
+            'host': decoded['host'] as String?,
+            'port': decoded['port'] as int?,
+            'type': decoded['type'] as String?,
+          };
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
   /// Limpia y normaliza cualquier entrada eliminando guiones y espacios, forzando mayúsculas.
   String normalize(String input) {
     return input.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
