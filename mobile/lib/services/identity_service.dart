@@ -1,35 +1,44 @@
 import 'dart:math';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../core/constants.dart';
 import '../models/device_identity.dart';
 
 /// Servicio de identidad permanente para el dispositivo móvil.
+/// Persiste todos los datos en SharedPreferences para sobrevivir reinicios de la app.
 class IdentityService {
   static final IdentityService instance = IdentityService._internal();
   IdentityService._internal();
 
   DeviceIdentity? _cachedIdentity;
-  final Map<String, dynamic> _inMemoryStorage = {};
 
+  /// Lee todos los valores desde SharedPreferences (disco) y reconstruye la identidad.
   Future<DeviceIdentity> getIdentity() async {
     if (_cachedIdentity != null) {
       return _cachedIdentity!;
     }
 
-    final isPaired = _inMemoryStorage[AppConstants.keyIsPaired] as bool? ?? false;
-    final employeeName = _inMemoryStorage[AppConstants.keyEmployeeName] as String? ?? '';
-    var employeeCode = _inMemoryStorage[AppConstants.keyEmployeeCode] as String? ?? '';
-    final pairingToken = _inMemoryStorage['sk_pairing_token'] as String?;
-    var deviceId = _inMemoryStorage[AppConstants.keyDeviceId] as String?;
+    final prefs = await SharedPreferences.getInstance();
 
+    final isPaired = prefs.getBool(AppConstants.keyIsPaired) ?? false;
+    final employeeName = prefs.getString(AppConstants.keyEmployeeName) ?? '';
+    var employeeCode = prefs.getString(AppConstants.keyEmployeeCode) ?? '';
+    final pairingToken = prefs.getString('sk_pairing_token');
+    var deviceId = prefs.getString(AppConstants.keyDeviceId);
+
+    // Generar deviceId permanente si no existe y persistirlo de inmediato
     if (deviceId == null || deviceId.isEmpty) {
       deviceId = generatePermanentDeviceId();
-      _inMemoryStorage[AppConstants.keyDeviceId] = deviceId;
+      await prefs.setString(AppConstants.keyDeviceId, deviceId);
     }
 
+    // Generar código de empleado si falta pero ya hay nombre
     if (employeeCode.isEmpty && employeeName.isNotEmpty) {
       employeeCode = generateEmployeeCode(employeeName, deviceId);
-      _inMemoryStorage[AppConstants.keyEmployeeCode] = employeeCode;
+      await prefs.setString(AppConstants.keyEmployeeCode, employeeCode);
     }
+
+    final pairedAtStr = prefs.getString(AppConstants.keyPairedAt);
+    final desktopPortStr = prefs.getString(AppConstants.keyDesktopPort);
 
     _cachedIdentity = DeviceIdentity(
       deviceId: deviceId,
@@ -37,15 +46,15 @@ class IdentityService {
       employeeCode: employeeCode,
       isPaired: isPaired,
       pairingToken: pairingToken,
-      pairedAt: _inMemoryStorage[AppConstants.keyPairedAt] != null
-          ? DateTime.tryParse(_inMemoryStorage[AppConstants.keyPairedAt] as String)
-          : null,
-      desktopHost: _inMemoryStorage[AppConstants.keyDesktopHost] as String?,
-      desktopPort: _inMemoryStorage[AppConstants.keyDesktopPort] as int?,
+      pairedAt: pairedAtStr != null ? DateTime.tryParse(pairedAtStr) : null,
+      desktopHost: prefs.getString(AppConstants.keyDesktopHost),
+      desktopPort: desktopPortStr != null ? int.tryParse(desktopPortStr) : null,
     );
 
     return _cachedIdentity!;
   }
+
+  /// ─── Generadores estáticos ──────────────────────────────────────────────────
 
   /// Genera un identificador único e irrepetible para el empleado (iniciales + 5 dígitos deterministas)
   /// Ejemplo: "Joel Navas" -> "JN-48192"
@@ -82,10 +91,11 @@ class IdentityService {
     return buffer.toString();
   }
 
-  /// Confirma la vinculación del dispositivo (Paso 2)
+  /// Confirma la vinculación del dispositivo (Paso 2).
+  /// SOLO se llama cuando el servidor Desktop respondió exitosamente con un token válido.
   Future<void> confirmPairing({
     required String rawPairingCode,
-    String? pairingToken,
+    required String pairingToken,   // ahora requerido — sin token no hay pairing
     String? employeeCode,
     String? desktopHost,
     int? desktopPort,
@@ -93,25 +103,29 @@ class IdentityService {
     final current = await getIdentity();
     final updated = current.copyWith(
       isPaired: true,
-      pairingToken: pairingToken ?? current.pairingToken,
+      pairingToken: pairingToken,
       employeeCode: employeeCode ?? current.employeeCode,
       pairedAt: DateTime.now(),
       desktopHost: desktopHost,
       desktopPort: desktopPort,
     );
 
-    _inMemoryStorage[AppConstants.keyIsPaired] = true;
-    _inMemoryStorage[AppConstants.keyPairedAt] = updated.pairedAt!.toIso8601String();
-    if (pairingToken != null) _inMemoryStorage['sk_pairing_token'] = pairingToken;
-    if (employeeCode != null) _inMemoryStorage[AppConstants.keyEmployeeCode] = employeeCode;
-    if (desktopHost != null) _inMemoryStorage[AppConstants.keyDesktopHost] = desktopHost;
-    if (desktopPort != null) _inMemoryStorage[AppConstants.keyDesktopPort] = desktopPort;
+    // Persistir en disco de forma atómica
+    final prefs = await SharedPreferences.getInstance();
+    await Future.wait([
+      prefs.setBool(AppConstants.keyIsPaired, true),
+      prefs.setString(AppConstants.keyPairedAt, updated.pairedAt!.toIso8601String()),
+      prefs.setString('sk_pairing_token', pairingToken),
+      if (employeeCode != null) prefs.setString(AppConstants.keyEmployeeCode, employeeCode),
+      if (desktopHost != null) prefs.setString(AppConstants.keyDesktopHost, desktopHost),
+      if (desktopPort != null) prefs.setString(AppConstants.keyDesktopPort, desktopPort.toString()),
+    ]);
 
     _cachedIdentity = updated;
   }
 
-  /// Registra el empleado de forma permanente (Paso 3)
-  /// Una vez establecido, genera su código de empleado único e irrepetible.
+  /// Registra el nombre del empleado de forma permanente (Paso 3).
+  /// Una vez establecido, genera su código único e irrepetible.
   Future<void> setEmployeeIdentity(String employeeName, {String? employeeCode}) async {
     final trimmed = employeeName.trim();
     if (trimmed.isEmpty) {
@@ -119,20 +133,26 @@ class IdentityService {
     }
 
     final current = await getIdentity();
-    final code = employeeCode ?? (current.employeeCode.isNotEmpty ? current.employeeCode : generateEmployeeCode(trimmed, current.deviceId));
-    final updated = current.copyWith(
-      employeeName: trimmed,
-      employeeCode: code,
-    );
+    final code = employeeCode ??
+        (current.employeeCode.isNotEmpty
+            ? current.employeeCode
+            : generateEmployeeCode(trimmed, current.deviceId));
 
-    _inMemoryStorage[AppConstants.keyEmployeeName] = trimmed;
-    _inMemoryStorage[AppConstants.keyEmployeeCode] = code;
+    final updated = current.copyWith(employeeName: trimmed, employeeCode: code);
+
+    final prefs = await SharedPreferences.getInstance();
+    await Future.wait([
+      prefs.setString(AppConstants.keyEmployeeName, trimmed),
+      prefs.setString(AppConstants.keyEmployeeCode, code),
+    ]);
+
     _cachedIdentity = updated;
   }
 
-  /// Restablecimiento administrativo estricto (solo para debug/soporte técnico)
+  /// Restablecimiento administrativo estricto (solo para debug/soporte técnico).
   Future<void> clearForTesting() async {
-    _inMemoryStorage.clear();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.clear();
     _cachedIdentity = null;
   }
 }

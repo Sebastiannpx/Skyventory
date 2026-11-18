@@ -30,56 +30,128 @@ class SyncService {
 
   /**
    * Procesa un lote de operaciones enviadas por un dispositivo móvil.
-   * Garantiza idempotencia estricta, validación de negocio y registro de auditoría.
+   *
+   * GARANTÍA TRANSACCIONAL: Todo el lote se ejecuta dentro de una única transacción
+   * SQLite. Si la conexión se interrumpe a mitad del lote o alguna operación falla
+   * de forma inesperada, se hace ROLLBACK de TODO — ningún dato parcial queda guardado.
+   *
+   * Idempotencia: las operaciones con operation_id ya registrado se marcan
+   * ALREADY_SYNCED y no vuelven a ejecutarse (safe para reenvíos tras desconexión).
    */
   processOperationsBatch(device, operations = []) {
     if (!Array.isArray(operations)) {
       throw new Error('El lote de operaciones debe ser una lista.');
     }
 
-    const results = [];
+    if (operations.length === 0) return [];
+
+    // ── Pre-validación fuera de la transacción ─────────────────────────────
+    // Separar las ya sincronizadas (idempotentes) de las nuevas
+    const alreadySynced = [];
+    const toProcess = [];
+
     for (const op of operations) {
-      const res = this.processSingleOperation(device, op);
-      results.push(res);
+      const operationId = op.operation_id || op.id;
+      if (!operationId) {
+        alreadySynced.push({
+          operation_id: null,
+          status: SYNC_STATUS.FAILED,
+          reason: 'La operación no incluye operation_id único.'
+        });
+        continue;
+      }
+      const existing = this.db.prepare(
+        'SELECT operation_id, server_timestamp FROM _operations_log WHERE operation_id = ?'
+      ).get(operationId);
+
+      if (existing) {
+        alreadySynced.push({
+          operation_id: existing.operation_id,
+          status: SYNC_STATUS.ALREADY_SYNCED,
+          server_timestamp: existing.server_timestamp,
+          reason: 'Operación procesada con anterioridad (idempotencia verificada).'
+        });
+      } else {
+        toProcess.push(op);
+      }
     }
 
-    return results;
+    if (toProcess.length === 0) {
+      return alreadySynced;
+    }
+
+    // ── Transacción única para TODO el lote ────────────────────────────────
+    // Si falla cualquier operación (incluyendo pérdida de conexión), ROLLBACK total.
+    const batchResults = [];
+    const salesForPostCommit = []; // ventas a registrar en módulo de ventas post-commit
+
+    this.db.exec('BEGIN TRANSACTION;');
+    try {
+      for (const op of toProcess) {
+        const result = this._processSingleOperationInTx(device, op);
+        batchResults.push(result);
+
+        // Si alguna operación critica falló, abortar todo el lote
+        if (result.status === SYNC_STATUS.FAILED) {
+          this.db.exec('ROLLBACK;');
+          // Marcar las demás como canceladas por el rollback
+          const failedResults = [...alreadySynced, ...batchResults];
+          for (const pending of toProcess.slice(batchResults.length)) {
+            failedResults.push({
+              operation_id: pending.operation_id || pending.id,
+              status: SYNC_STATUS.FAILED,
+              reason: `Lote cancelado por fallo en operación anterior: ${result.reason}`
+            });
+          }
+          return failedResults;
+        }
+
+        if (result._isSale) {
+          salesForPostCommit.push({ op, productRecord: result._productRecord });
+          delete result._isSale;
+          delete result._productRecord;
+        }
+      }
+
+      this.db.exec('COMMIT;');
+
+      // Post-commit: registrar ventas en módulo de ventas (fuera de tx para evitar anidamiento)
+      for (const { op: saleOp, productRecord } of salesForPostCommit) {
+        this._recordSaleInSalesModule(device, saleOp, productRecord);
+      }
+
+      return [...alreadySynced, ...batchResults];
+    } catch (err) {
+      try { this.db.exec('ROLLBACK;'); } catch (_) {}
+      console.error('[SyncService] ROLLBACK del lote por error inesperado:', err.message);
+
+      // Devolver todos como FAILED para que el móvil los reintente
+      const failedResults = [...alreadySynced];
+      for (const op of toProcess) {
+        failedResults.push({
+          operation_id: op.operation_id || op.id,
+          status: SYNC_STATUS.FAILED,
+          reason: `Lote revertido (ROLLBACK): ${err.message}`
+        });
+      }
+      return failedResults;
+    }
   }
 
   /**
-   * Procesa una sola operación de forma atómica e idempotente.
+   * Procesa una operación dentro de una transacción ya abierta.
+   * NO abre ni cierra transacciones — eso lo hace processOperationsBatch.
+   * Retorna { _isSale, _productRecord } como campos internos para el post-commit.
    */
-  processSingleOperation(device, op) {
+  _processSingleOperationInTx(device, op) {
     const operationId = op.operation_id || op.id;
-    if (!operationId) {
-      return {
-        operation_id: null,
-        status: SYNC_STATUS.FAILED,
-        reason: 'La operación no incluye operation_id único.'
-      };
-    }
-
-    // 1. Verificación de Idempotencia: ¿Ya existe en _operations_log?
-    const existing = this.db.prepare(`
-      SELECT * FROM _operations_log WHERE operation_id = ?
-    `).get(operationId);
-
-    if (existing) {
-      return {
-        operation_id: existing.operation_id,
-        status: SYNC_STATUS.ALREADY_SYNCED,
-        server_timestamp: existing.server_timestamp,
-        reason: 'Operación procesada con anterioridad (idempotencia verificada).'
-      };
-    }
-
     const type = (op.type || '').toUpperCase();
     const productId = op.product_id || (op.payload && op.payload.product_id);
     const quantity = Number(op.quantity ?? (op.payload && op.payload.quantity) ?? 1);
     const clientTimestamp = op.timestamp || op.createdAt || new Date().toISOString();
     const serverTimestamp = new Date().toISOString();
 
-    // 2. Validar que la operación tenga un tipo admitido
+    // Validar tipo
     if (!Object.values(OPERATION_TYPES).includes(type)) {
       const conflictRes = {
         operation_id: operationId,
@@ -90,10 +162,9 @@ class SyncService {
       return conflictRes;
     }
 
-    // 3. Obtener el producto del inventario de SQLite (si se especifica producto)
+    // Buscar producto
     let productRecord = null;
     let inventoryModuleId = null;
-
     if (productId) {
       const findRes = this._findProductRecord(productId);
       if (findRes) {
@@ -102,7 +173,7 @@ class SyncService {
       }
     }
 
-    // 4. Si es SALE o EXIT y el producto existe, comprobar stock disponible
+    // Comprobar stock (SALE / EXIT)
     if (productRecord && (type === OPERATION_TYPES.SALE || type === OPERATION_TYPES.EXIT)) {
       const currentStock = Number(productRecord.data.stock ?? 0);
       if (currentStock < quantity) {
@@ -110,60 +181,69 @@ class SyncService {
           operation_id: operationId,
           status: SYNC_STATUS.CONFLICT,
           product_id: productId,
-          reason: `Stock insuficiente en Desktop. Stock actual: ${currentStock}, Solicitado: ${quantity}.`
+          reason: `Stock insuficiente. Stock actual: ${currentStock}, Solicitado: ${quantity}.`
         };
         this._recordAuditLog(device, operationId, type, productId, quantity, op, conflictRes.status, conflictRes.reason, serverTimestamp, clientTimestamp);
         return conflictRes;
       }
     }
 
-    // 5. Aplicar la operación al inventario de forma atómica en SQLite
+    // Actualizar stock dentro de la transacción abierta
+    if (productRecord && inventoryModuleId) {
+      const currentStock = Number(productRecord.data.stock ?? 0);
+      let newStock = currentStock;
+
+      if (type === OPERATION_TYPES.SALE || type === OPERATION_TYPES.EXIT) {
+        newStock = currentStock - quantity;
+      } else if (type === OPERATION_TYPES.ENTRY) {
+        newStock = currentStock + quantity;
+      } else if (type === OPERATION_TYPES.ADJUSTMENT) {
+        newStock = quantity;
+      }
+
+      const updatedData = { ...productRecord.data, stock: Math.max(0, newStock) };
+      this.db.prepare(
+        'UPDATE _records SET data_json = ?, updated_at = ? WHERE id = ?'
+      ).run(JSON.stringify(updatedData), new Date().toISOString(), productRecord.id);
+    }
+
+    // Registrar en log de auditoría (dentro de la transacción)
+    this._recordAuditLog(device, operationId, type, productId, quantity, op, SYNC_STATUS.SYNCED, null, serverTimestamp, clientTimestamp);
+
+    return {
+      operation_id: operationId,
+      status: SYNC_STATUS.SYNCED,
+      server_timestamp: serverTimestamp,
+      _isSale: type === OPERATION_TYPES.SALE,
+      _productRecord: productRecord
+    };
+  }
+
+  /**
+   * @deprecated Reemplazado por _processSingleOperationInTx.
+   * Mantenido para compatibilidad con tests unitarios existentes.
+   */
+  processSingleOperation(device, op) {
+    const operationId = op.operation_id || op.id;
+    if (!operationId) {
+      return { operation_id: null, status: SYNC_STATUS.FAILED, reason: 'La operación no incluye operation_id único.' };
+    }
+
+    const existing = this.db.prepare('SELECT * FROM _operations_log WHERE operation_id = ?').get(operationId);
+    if (existing) {
+      return { operation_id: existing.operation_id, status: SYNC_STATUS.ALREADY_SYNCED, server_timestamp: existing.server_timestamp, reason: 'Idempotencia verificada.' };
+    }
+
     this.db.exec('BEGIN TRANSACTION;');
     try {
-      if (productRecord && inventoryModuleId) {
-        const currentStock = Number(productRecord.data.stock ?? 0);
-        let newStock = currentStock;
-
-        if (type === OPERATION_TYPES.SALE || type === OPERATION_TYPES.EXIT) {
-          newStock = currentStock - quantity;
-        } else if (type === OPERATION_TYPES.ENTRY) {
-          newStock = currentStock + quantity;
-        } else if (type === OPERATION_TYPES.ADJUSTMENT) {
-          newStock = quantity;
-        }
-
-        const updatedData = { ...productRecord.data, stock: Math.max(0, newStock) };
-        const now = new Date().toISOString();
-
-        this.db.prepare(`
-          UPDATE _records
-          SET data_json = ?, updated_at = ?
-          WHERE id = ?
-        `).run(JSON.stringify(updatedData), now, productRecord.id);
-      }
-
-      // 6. Registrar en _operations_log (Auditoría permanente)
-      this._recordAuditLog(device, operationId, type, productId, quantity, op, SYNC_STATUS.SYNCED, null, serverTimestamp, clientTimestamp);
-
+      const result = this._processSingleOperationInTx(device, op);
       this.db.exec('COMMIT;');
-
-      // 7. Si es una VENTA, registrar en el módulo de ventas de Desktop para cruce de datos (después del commit principal)
-      if (type === OPERATION_TYPES.SALE) {
-        this._recordSaleInSalesModule(device, op, productRecord);
-      }
-
-      return {
-        operation_id: operationId,
-        status: SYNC_STATUS.SYNCED,
-        server_timestamp: serverTimestamp
-      };
+      if (result._isSale) { this._recordSaleInSalesModule(device, op, result._productRecord); }
+      delete result._isSale; delete result._productRecord;
+      return result;
     } catch (err) {
       this.db.exec('ROLLBACK;');
-      return {
-        operation_id: operationId,
-        status: SYNC_STATUS.FAILED,
-        reason: err.message
-      };
+      return { operation_id: operationId, status: SYNC_STATUS.FAILED, reason: err.message };
     }
   }
 

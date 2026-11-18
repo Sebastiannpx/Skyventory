@@ -97,6 +97,7 @@ class PairingService {
   }
 
   /// Procesa la vinculación contra el servidor LAN de Desktop.
+  /// Lanza una excepción si la conexión falla o el token no llega — NUNCA guarda un token ficticio.
   Future<Map<String, dynamic>> processPairing({
     required String pairingCode,
     String? employeeName,
@@ -111,52 +112,56 @@ class PairingService {
     final identity = await IdentityService.instance.getIdentity();
     final url = Uri.parse('http://$host:$port/api/v1/pairing/request');
 
-    try {
-      final response = await http.post(
-        url,
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'code': validation.normalizedCode,
-          'deviceId': identity.deviceId,
-          'employeeName': employeeName ?? identity.employeeName
-        }),
-      ).timeout(const Duration(seconds: 4));
-
-      final data = jsonDecode(response.body) as Map<String, dynamic>;
-
-      if (response.statusCode != 200 || data['success'] != true) {
-        throw Exception(data['message'] ?? 'Error durante el emparejamiento con Desktop.');
-      }
-
-      final payload = data['data'] as Map<String, dynamic>;
-      final token = payload['pairingToken'] as String;
-      final assignedEmployee = payload['employeeName'] as String?;
-
-      await IdentityService.instance.confirmPairing(
-        rawPairingCode: validation.normalizedCode,
-        pairingToken: token,
-        desktopHost: host,
-        desktopPort: port,
-      );
-
-      if (assignedEmployee != null && assignedEmployee.isNotEmpty) {
-        await IdentityService.instance.setEmployeeIdentity(assignedEmployee);
-      }
-
-      return payload;
-    } catch (e) {
-      // Fallback para permitir continuar si no hay conexión LAN activa al momento del test
-      await IdentityService.instance.confirmPairing(
-        rawPairingCode: validation.normalizedCode,
-        pairingToken: 'OFFLINE-DEV-TOKEN',
-        desktopHost: host,
-        desktopPort: port,
-      );
-      return {
+    // Sin try/catch: si la red falla lanzamos el error al caller (PairingScreen lo mostrará)
+    final response = await http.post(
+      url,
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'code': validation.normalizedCode,
         'deviceId': identity.deviceId,
-        'status': 'ACTIVE',
-        'localOnly': true
-      };
+        'employeeName': employeeName ?? identity.employeeName
+      }),
+    ).timeout(
+      const Duration(seconds: 6),
+      onTimeout: () => throw Exception(
+        'Sin respuesta del escritorio (timeout). Verifica que ambos dispositivos estén en la misma red Wi-Fi.',
+      ),
+    );
+
+    if (response.statusCode != 200) {
+      String reason = 'Error del servidor (${response.statusCode}).';
+      try {
+        final errBody = jsonDecode(response.body) as Map<String, dynamic>;
+        reason = errBody['message'] as String? ?? reason;
+      } catch (_) {}
+      throw Exception(reason);
     }
+
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    if (data['success'] != true) {
+      throw Exception(data['message'] ?? 'El servidor rechazó la vinculación.');
+    }
+
+    final payload = data['data'] as Map<String, dynamic>;
+    final token = payload['pairingToken'] as String?;
+
+    if (token == null || token.isEmpty) {
+      throw Exception('El servidor no devolvió un token de vinculación válido.');
+    }
+
+    // Persistir identidad SOLO si el servidor respondió con éxito y token real
+    await IdentityService.instance.confirmPairing(
+      rawPairingCode: validation.normalizedCode,
+      pairingToken: token,
+      desktopHost: host,
+      desktopPort: port,
+    );
+
+    final assignedEmployee = payload['employeeName'] as String?;
+    if (assignedEmployee != null && assignedEmployee.isNotEmpty) {
+      await IdentityService.instance.setEmployeeIdentity(assignedEmployee);
+    }
+
+    return payload;
   }
 }

@@ -54,7 +54,9 @@ class DesktopSyncService {
     return false;
   }
 
-  /// Procesa las operaciones encoladas cuando se restablece la conexión LAN
+  /// Procesa las operaciones encoladas cuando se restablece la conexión LAN.
+  /// Si la conexión se pierde a mitad de la solicitud HTTP, todas las operaciones
+  /// quedan como PENDING para reintento — no se elimina ninguna de la cola.
   Future<int> syncPending() async {
     final pendingOps = _pendingQueue.where((op) => op.status == SyncStatus.pending).toList();
     if (pendingOps.isEmpty) return 0;
@@ -66,7 +68,7 @@ class DesktopSyncService {
     final isAlive = await probeDesktopConnection(host: host, port: port);
     if (!isAlive) {
       _state = ConnectionStateLAN.offline;
-      return 0; // Se mantiene offline de forma segura sin perder datos
+      return 0; // Mantener datos en cola — sin pérdida
     }
 
     _state = ConnectionStateLAN.syncing;
@@ -89,35 +91,45 @@ class DesktopSyncService {
         headers: {
           'Content-Type': 'application/json',
           'X-Device-Id': identity.deviceId,
-          'X-Pairing-Token': identity.pairingToken ?? 'LOCAL-DEV-TOKEN'
+          'X-Pairing-Token': identity.pairingToken ?? ''
         },
         body: jsonEncode(payload),
-      ).timeout(const Duration(seconds: 8));
+      ).timeout(
+        const Duration(seconds: 10),
+        onTimeout: () {
+          // Timeout = conexión perdida a mitad del envío: NO tocar la cola
+          _state = ConnectionStateLAN.offline;
+          throw Exception('Timeout: conexión perdida. Las operaciones permanecen pendientes para reintento.');
+        },
+      );
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body) as Map<String, dynamic>;
-        final results = (data['results'] as List?) ?? [];
-
-        int confirmedCount = 0;
-        for (final r in results) {
-          final opId = r['operation_id'];
-          final status = r['status'];
-
-          if (status == 'SYNCED' || status == 'ALREADY_SYNCED') {
-            _pendingQueue.removeWhere((item) => item.id == opId);
-            confirmedCount++;
-          }
-        }
-
-        _state = ConnectionStateLAN.connected;
-        return confirmedCount;
-      } else {
+      if (response.statusCode != 200) {
         _state = ConnectionStateLAN.error;
+        return 0; // No tocar la cola — el servidor podría no haber procesado nada
       }
-    } catch (_) {
-      _state = ConnectionStateLAN.offline;
-    }
 
-    return 0;
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final results = (data['results'] as List?) ?? [];
+
+      int confirmedCount = 0;
+      for (final r in results) {
+        final opId = r['operation_id'];
+        final status = r['status'];
+
+        // Solo eliminar de la cola si el servidor confirmó explícitamente
+        if (status == 'SYNCED' || status == 'ALREADY_SYNCED') {
+          _pendingQueue.removeWhere((item) => item.id == opId);
+          confirmedCount++;
+        }
+        // FAILED o CONFLICT: mantener en cola para que el usuario decida
+      }
+
+      _state = confirmedCount > 0 ? ConnectionStateLAN.connected : ConnectionStateLAN.error;
+      return confirmedCount;
+    } catch (_) {
+      // Cualquier excepción de red: mantener todos los datos en cola sin modificar
+      _state = ConnectionStateLAN.offline;
+      return 0;
+    }
   }
 }

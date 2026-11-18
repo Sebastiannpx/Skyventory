@@ -79,15 +79,11 @@ class _PairingScreenState extends State<PairingScreen> {
     });
 
     try {
+      // processPairing ya persiste el token y el host/port internamente
       await PairingService.instance.processPairing(
         pairingCode: validation.normalizedCode,
         host: targetHost,
         port: targetPort,
-      );
-      await IdentityService.instance.confirmPairing(
-        rawPairingCode: validation.normalizedCode,
-        desktopHost: targetHost,
-        desktopPort: targetPort,
       );
 
       if (mounted) {
