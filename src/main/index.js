@@ -48,7 +48,7 @@ function createWindow() {
     height: 780,
     minWidth: 850,
     minHeight: 620,
-    title: 'Nava Lab - Project Core',
+    title: 'Skyventory',
     backgroundColor: '#0f172a', // Slate 900
     show: false,
     webPreferences: {
@@ -88,7 +88,7 @@ function registerIpcHandlers() {
   // 1. Diagnóstico de Sistema
   ipcMain.handle('app:get-system-info', async () => {
     return {
-      appName: 'Project Core',
+      appName: 'Skyventory',
       studio: 'Nava Lab',
       version: app.getVersion(),
       electronVersion: process.versions.electron,
