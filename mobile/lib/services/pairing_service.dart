@@ -42,10 +42,15 @@ class PairingService {
       try {
         final decoded = jsonDecode(trimmed);
         if (decoded is Map<String, dynamic>) {
+          final portVal = decoded['port'];
+          final int? parsedPort = portVal is int
+              ? portVal
+              : (portVal != null ? int.tryParse(portVal.toString()) : null);
+
           return {
             'code': decoded['code'] as String?,
             'host': decoded['host'] as String?,
-            'port': decoded['port'] as int?,
+            'port': parsedPort,
             'type': decoded['type'] as String?,
           };
         }

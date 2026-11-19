@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 import 'package:qr_flutter/qr_flutter.dart';
 import '../core/app_theme.dart';
 import '../core/constants.dart';
@@ -57,6 +58,303 @@ class _ProfileScreenState extends State<ProfileScreen> {
       return '${parts[0][0]}1';
     }
     return 'OP';
+  }
+
+  /// Prueba directa de conectividad LAN al servidor Desktop
+  Future<void> _testConnectionDirectly() async {
+    final host = _identity?.desktopHost ?? '192.168.40.13';
+    final port = _identity?.desktopPort ?? 43211;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Comprobando conexión con http://$host:$port/api/v1/health...'),
+        duration: const Duration(seconds: 1),
+      ),
+    );
+
+    try {
+      final url = Uri.parse('http://$host:$port/api/v1/health');
+      final response = await http.get(url).timeout(const Duration(seconds: 4));
+
+      if (!mounted) return;
+      if (response.statusCode == 200) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: AppTheme.statusOnline,
+            content: Text('¡Conectado! Skyventory Desktop responde correctamente en $host:$port'),
+            duration: const Duration(seconds: 3),
+          ),
+        );
+        await _loadIdentity();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: AppTheme.statusOffline,
+            content: Text('Servidor respondió con código HTTP ${response.statusCode}'),
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: AppTheme.statusOffline,
+          content: Text('Error de conexión con $host:$port: ${e.toString().replaceFirst("Exception: ", "")}'),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
+  }
+
+  /// Diálogo modal para configuración y prueba de Red LAN
+  Future<void> _showNetworkConfigDialog() async {
+    final hostController = TextEditingController(text: _identity?.desktopHost ?? '');
+    final portController = TextEditingController(text: (_identity?.desktopPort ?? 43211).toString());
+    String? testStatusMessage;
+    bool isTesting = false;
+    bool? testSuccess;
+
+    await showDialog<void>(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (dialogContext, setDialogState) {
+            Future<void> runTest() async {
+              final host = hostController.text.trim().isNotEmpty
+                  ? hostController.text.trim()
+                  : '192.168.40.13';
+              final port = int.tryParse(portController.text.trim()) ?? 43211;
+
+              setDialogState(() {
+                isTesting = true;
+                testStatusMessage = null;
+                testSuccess = null;
+              });
+
+              try {
+                final urlHealth = Uri.parse('http://$host:$port/api/v1/health');
+                final response = await http.get(urlHealth).timeout(
+                  const Duration(seconds: 4),
+                  onTimeout: () => throw Exception('Timeout: Sin respuesta del servidor en 4 segundos.'),
+                );
+
+                if (response.statusCode == 200) {
+                  setDialogState(() {
+                    testSuccess = true;
+                    testStatusMessage = '¡Conexión exitosa! Skyventory Desktop está respondiendo en $host:$port.';
+                    isTesting = false;
+                  });
+                } else {
+                  // Fallback: ping
+                  final urlPing = Uri.parse('http://$host:$port/api/v1/ping');
+                  final pingRes = await http.get(urlPing).timeout(const Duration(seconds: 2));
+                  if (pingRes.statusCode == 200) {
+                    setDialogState(() {
+                      testSuccess = true;
+                      testStatusMessage = '¡Conexión exitosa (ping OK) en $host:$port!';
+                      isTesting = false;
+                    });
+                  } else {
+                    setDialogState(() {
+                      testSuccess = false;
+                      testStatusMessage = 'El servidor respondió con código HTTP ${response.statusCode}.';
+                      isTesting = false;
+                    });
+                  }
+                }
+              } catch (e) {
+                setDialogState(() {
+                  testSuccess = false;
+                  testStatusMessage = 'Error de conexión: ${e.toString().replaceFirst("Exception: ", "")}';
+                  isTesting = false;
+                });
+              }
+            }
+
+            Future<void> saveConfig() async {
+              final host = hostController.text.trim().isNotEmpty
+                  ? hostController.text.trim()
+                  : '192.168.40.13';
+              final port = int.tryParse(portController.text.trim()) ?? 43211;
+
+              await IdentityService.instance.updateDesktopNetwork(host: host, port: port);
+              if (mounted) {
+                Navigator.of(dialogContext).pop();
+                await _loadIdentity();
+                ScaffoldMessenger.of(this.context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Configuración de red LAN actualizada.'),
+                    duration: Duration(seconds: 2),
+                  ),
+                );
+              }
+            }
+
+            return AlertDialog(
+              backgroundColor: AppTheme.surfaceElevated,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: const BorderSide(color: AppTheme.border),
+              ),
+              title: const Row(
+                children: [
+                  Icon(Icons.wifi_tethering_rounded, color: AppTheme.primary, size: 22),
+                  SizedBox(width: 8),
+                  Text(
+                    'Configuración Red LAN',
+                    style: TextStyle(
+                      color: AppTheme.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Ajusta la IP y el puerto de Skyventory Desktop en tu red Wi-Fi:',
+                      style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Host / IP del servidor',
+                      style: TextStyle(
+                        color: AppTheme.textSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    TextField(
+                      controller: hostController,
+                      keyboardType: TextInputType.text,
+                      style: const TextStyle(
+                        color: AppTheme.textPrimary,
+                        fontSize: 13,
+                        fontFamily: 'Courier',
+                      ),
+                      decoration: const InputDecoration(
+                        hintText: '192.168.40.13',
+                        hintStyle: TextStyle(color: AppTheme.textTertiary, fontFamily: 'Courier'),
+                        prefixIcon: Icon(Icons.lan_outlined, size: 18, color: AppTheme.textTertiary),
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    const Text(
+                      'Puerto',
+                      style: TextStyle(
+                        color: AppTheme.textSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    TextField(
+                      controller: portController,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      style: const TextStyle(
+                        color: AppTheme.textPrimary,
+                        fontSize: 13,
+                        fontFamily: 'Courier',
+                      ),
+                      decoration: const InputDecoration(
+                        hintText: '43211',
+                        hintStyle: TextStyle(color: AppTheme.textTertiary, fontFamily: 'Courier'),
+                        prefixIcon: Icon(Icons.tag, size: 18, color: AppTheme.textTertiary),
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    if (testStatusMessage != null) ...[
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: (testSuccess == true ? AppTheme.statusOnline : AppTheme.statusOffline)
+                              .withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: (testSuccess == true ? AppTheme.statusOnline : AppTheme.statusOffline)
+                                .withOpacity(0.4),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              testSuccess == true
+                                  ? Icons.check_circle_rounded
+                                  : Icons.error_outline_rounded,
+                              color: testSuccess == true
+                                  ? AppTheme.statusOnline
+                                  : AppTheme.statusOffline,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                testStatusMessage!,
+                                style: TextStyle(
+                                  color: testSuccess == true
+                                      ? AppTheme.statusOnline
+                                      : AppTheme.statusOffline,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: isTesting ? null : runTest,
+                        icon: isTesting
+                            ? const SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.primary),
+                              )
+                            : const Icon(Icons.network_check_rounded, size: 18),
+                        label: Text(isTesting ? 'Probando...' : 'Probar conexión'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppTheme.primary,
+                          side: const BorderSide(color: AppTheme.border),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: const Text('Cancelar', style: TextStyle(color: AppTheme.textSecondary)),
+                ),
+                ElevatedButton(
+                  onPressed: saveConfig,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.primary,
+                    foregroundColor: Colors.white,
+                  ),
+                  child: const Text('Guardar'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
@@ -268,6 +566,76 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
               const SizedBox(height: 20),
 
+              // Sección: Configuración de Red LAN
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16.0),
+                decoration: BoxDecoration(
+                  color: AppTheme.surfaceElevated,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppTheme.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Row(
+                          children: [
+                            Icon(Icons.settings_ethernet_rounded, color: AppTheme.primary, size: 18),
+                            SizedBox(width: 8),
+                            Text(
+                              'CONFIGURACIÓN DE RED LAN',
+                              style: TextStyle(
+                                color: AppTheme.textSecondary,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.0,
+                              ),
+                            ),
+                          ],
+                        ),
+                        TextButton.icon(
+                          onPressed: _showNetworkConfigDialog,
+                          icon: const Icon(Icons.edit_rounded, size: 14),
+                          label: const Text('Editar'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppTheme.primary,
+                            visualDensity: VisualDensity.compact,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      identity.desktopHost != null && identity.desktopHost!.isNotEmpty
+                          ? 'http://${identity.desktopHost}:${identity.desktopPort ?? 43211}'
+                          : 'No asignado (predeterminado: 192.168.40.13:43211)',
+                      style: const TextStyle(
+                        color: AppTheme.textPrimary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: 'Courier',
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.network_check_rounded, size: 16),
+                      label: const Text('Probar conexión'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppTheme.textPrimary,
+                        side: const BorderSide(color: AppTheme.border),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      ),
+                      onPressed: _testConnectionDirectly,
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
               // Detalles técnicos de la terminal y LAN
               Container(
                 width: double.infinity,
@@ -292,12 +660,41 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: 12),
                     _buildDetailRow('Device ID', deviceId, isMono: true),
                     const Divider(color: AppTheme.border, height: 16),
-                    _buildDetailRow(
-                      'Servidor LAN',
-                      identity.desktopHost != null
-                          ? '${identity.desktopHost}:${identity.desktopPort ?? 43211}'
-                          : 'No asignado',
-                      isMono: true,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Servidor LAN',
+                          style: TextStyle(
+                            color: AppTheme.textSecondary,
+                            fontSize: 13,
+                          ),
+                        ),
+                        InkWell(
+                          onTap: _showNetworkConfigDialog,
+                          borderRadius: BorderRadius.circular(4),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                            child: Row(
+                              children: [
+                                Text(
+                                  identity.desktopHost != null && identity.desktopHost!.isNotEmpty
+                                      ? '${identity.desktopHost}:${identity.desktopPort ?? 43211}'
+                                      : 'No asignado',
+                                  style: const TextStyle(
+                                    color: AppTheme.textPrimary,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    fontFamily: 'Courier',
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                const Icon(Icons.edit_rounded, size: 14, color: AppTheme.primary),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const Divider(color: AppTheme.border, height: 16),
                     _buildDetailRow(
@@ -345,4 +742,3 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 }
-

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/app_theme.dart';
+import '../core/constants.dart';
 import '../services/identity_service.dart';
 import '../widgets/custom_button.dart';
 import 'pairing_screen.dart';
@@ -117,7 +118,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
               const SizedBox(height: 12),
               const Text(
-                'Versión SKV2.0.0 • Offline-first • Sincronización LAN local',
+                'Versión ${AppConstants.appVersion} • Offline-first • Sincronización LAN local',
                 style: TextStyle(
                   color: AppTheme.textTertiary,
                   fontSize: 11,

@@ -1,8 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skyventory_mobile/services/pairing_service.dart';
 import 'package:skyventory_mobile/services/identity_service.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
   group('PairingService - Validación y Formateo', () {
     final pairing = PairingService.instance;
 
@@ -49,7 +55,10 @@ void main() {
     });
 
     test('Debe registrar y bloquear nombre de empleado', () async {
-      await identity.confirmPairing(rawPairingCode: 'ABCD-1234-EFGH-5678-IJKL-9012');
+      await identity.confirmPairing(
+        rawPairingCode: 'ABCD-1234-EFGH-5678-IJKL-9012',
+        pairingToken: 'TEST_TOKEN_XYZ123',
+      );
       await identity.setEmployeeIdentity('Laura Gómez');
 
       final current = await identity.getIdentity();

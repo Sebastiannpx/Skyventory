@@ -1,4 +1,4 @@
-# Skyventory Mobile (V2.0.0 Architecture)
+# Skyventory Mobile (V2.1.0 Architecture)
 
 Cliente móvil para la plataforma **Skyventory**, diseñado con arquitectura **offline-first** para dispositivos Android (escalable a iOS).
 

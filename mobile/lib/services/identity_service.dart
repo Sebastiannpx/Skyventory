@@ -124,6 +124,26 @@ class IdentityService {
     _cachedIdentity = updated;
   }
 
+  /// Actualiza la configuración de red LAN (Host/IP y Puerto) del servidor Desktop.
+  Future<void> updateDesktopNetwork({
+    required String host,
+    required int port,
+  }) async {
+    final current = await getIdentity();
+    final updated = current.copyWith(
+      desktopHost: host.trim(),
+      desktopPort: port,
+    );
+
+    final prefs = await SharedPreferences.getInstance();
+    await Future.wait([
+      prefs.setString(AppConstants.keyDesktopHost, host.trim()),
+      prefs.setString(AppConstants.keyDesktopPort, port.toString()),
+    ]);
+
+    _cachedIdentity = updated;
+  }
+
   /// Registra el nombre del empleado de forma permanente (Paso 3).
   /// Una vez establecido, genera su código único e irrepetible.
   Future<void> setEmployeeIdentity(String employeeName, {String? employeeCode}) async {

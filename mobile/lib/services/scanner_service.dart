@@ -9,7 +9,7 @@ class ScannerService {
 
   /// Simula o procesa un código capturado por la cámara
   Future<String?> parseBarcodeFromCamera() async {
-    // Preparado para el plugin de cámara offline (mobile_scanner / camera) en V2.0.0
+    // Preparado para el plugin de cámara offline (mobile_scanner / camera) en v2.1.0
     return null;
   }
 

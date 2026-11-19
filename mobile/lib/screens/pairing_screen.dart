@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import '../core/app_theme.dart';
-import '../services/pairing_service.dart';
 import '../services/identity_service.dart';
+import '../services/pairing_service.dart';
 import '../widgets/custom_button.dart';
 import 'identity_screen.dart';
 
@@ -32,6 +33,99 @@ class PairingCodeInputFormatter extends TextInputFormatter {
   }
 }
 
+/// Pantalla con cámara y visor para escaneo de códigos QR de vinculación
+class QrScannerScreen extends StatefulWidget {
+  const QrScannerScreen({super.key});
+
+  @override
+  State<QrScannerScreen> createState() => _QrScannerScreenState();
+}
+
+class _QrScannerScreenState extends State<QrScannerScreen> {
+  final MobileScannerController _controller = MobileScannerController(
+    detectionSpeed: DetectionSpeed.noDuplicates,
+  );
+  bool _hasScanned = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onDetect(BarcodeCapture capture) {
+    if (_hasScanned) return;
+    for (final barcode in capture.barcodes) {
+      final value = barcode.rawValue;
+      if (value != null && value.trim().isNotEmpty) {
+        _hasScanned = true;
+        Navigator.of(context).pop(value.trim());
+        break;
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        title: const Text('ESCANEAR CÓDIGO QR'),
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.flash_on_rounded),
+            tooltip: 'Linterna',
+            onPressed: () => _controller.toggleTorch(),
+          ),
+          IconButton(
+            icon: const Icon(Icons.cameraswitch_rounded),
+            tooltip: 'Cambiar cámara',
+            onPressed: () => _controller.switchCamera(),
+          ),
+        ],
+      ),
+      body: Stack(
+        alignment: Alignment.center,
+        children: [
+          MobileScanner(
+            controller: _controller,
+            onDetect: _onDetect,
+          ),
+          // Borde guía del escáner
+          Container(
+            width: 260,
+            height: 260,
+            decoration: BoxDecoration(
+              border: Border.all(color: AppTheme.primary, width: 2.5),
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+          Positioned(
+            bottom: 40,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.75),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Text(
+                'Apunta al código QR en Skyventory Desktop',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class PairingScreen extends StatefulWidget {
   const PairingScreen({super.key});
 
@@ -41,13 +135,91 @@ class PairingScreen extends StatefulWidget {
 
 class _PairingScreenState extends State<PairingScreen> {
   final TextEditingController _codeController = TextEditingController();
+  final TextEditingController _hostController = TextEditingController();
+  final TextEditingController _portController = TextEditingController();
+
   bool _isLoading = false;
   String? _errorMessage;
 
   @override
+  void initState() {
+    super.initState();
+    _loadInitialNetworkConfig();
+  }
+
+  Future<void> _loadInitialNetworkConfig() async {
+    final identity = await IdentityService.instance.getIdentity();
+    if (mounted) {
+      setState(() {
+        if (identity.desktopHost != null && identity.desktopHost!.isNotEmpty) {
+          _hostController.text = identity.desktopHost!;
+        }
+        _portController.text = (identity.desktopPort ?? 43211).toString();
+      });
+    }
+  }
+
+  @override
   void dispose() {
     _codeController.dispose();
+    _hostController.dispose();
+    _portController.dispose();
     super.dispose();
+  }
+
+  Future<void> _openQrScanner() async {
+    final scanned = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const QrScannerScreen()),
+    );
+
+    if (scanned != null && scanned.isNotEmpty && mounted) {
+      await _applyScannedPayloadAndPair(scanned);
+    }
+  }
+
+  Future<void> _applyScannedPayloadAndPair(String rawPayload) async {
+    final qrData = PairingService.instance.parseQrPayload(rawPayload);
+
+    String codeToUse = rawPayload;
+    String? hostToUse;
+    int? portToUse;
+
+    if (qrData != null) {
+      if (qrData['code'] != null) {
+        codeToUse = qrData['code'] as String;
+      }
+      if (qrData['host'] != null && (qrData['host'] as String).trim().isNotEmpty) {
+        hostToUse = (qrData['host'] as String).trim();
+      }
+      if (qrData['port'] != null && qrData['port'] is int) {
+        portToUse = qrData['port'] as int;
+      }
+    }
+
+    setState(() {
+      _codeController.text = PairingService.instance.formatInput(codeToUse);
+      if (hostToUse != null && hostToUse.isNotEmpty) {
+        _hostController.text = hostToUse;
+      }
+      if (portToUse != null) {
+        _portController.text = portToUse.toString();
+      }
+      _errorMessage = null;
+    });
+
+    final finalHost = _hostController.text.trim().isNotEmpty
+        ? _hostController.text.trim()
+        : (hostToUse ?? '192.168.40.13');
+    final finalPort = int.tryParse(_portController.text.trim()) ?? (portToUse ?? 43211);
+
+    // Guardar inmediatamente host y port en IdentityService
+    await IdentityService.instance.updateDesktopNetwork(
+      host: finalHost,
+      port: finalPort,
+    );
+
+    // Disparar vinculación de inmediato
+    await _handlePairing();
   }
 
   Future<void> _handlePairing() async {
@@ -55,16 +227,20 @@ class _PairingScreenState extends State<PairingScreen> {
       _errorMessage = null;
     });
 
-    final qrData = PairingService.instance.parseQrPayload(_codeController.text);
-    final targetCode = qrData != null && qrData['code'] != null
+    final rawCode = _codeController.text.trim();
+    final qrData = PairingService.instance.parseQrPayload(rawCode);
+    final targetCode = (qrData != null && qrData['code'] != null)
         ? qrData['code'] as String
-        : _codeController.text;
-    final targetHost = qrData != null && qrData['host'] != null
-        ? qrData['host'] as String
-        : '127.0.0.1';
-    final targetPort = qrData != null && qrData['port'] != null
-        ? qrData['port'] as int
-        : 43211;
+        : rawCode;
+
+    if (qrData != null) {
+      if (qrData['host'] != null && (qrData['host'] as String).trim().isNotEmpty) {
+        _hostController.text = (qrData['host'] as String).trim();
+      }
+      if (qrData['port'] != null && qrData['port'] is int) {
+        _portController.text = qrData['port'].toString();
+      }
+    }
 
     final validation = PairingService.instance.validate(targetCode);
     if (!validation.isValid) {
@@ -74,12 +250,22 @@ class _PairingScreenState extends State<PairingScreen> {
       return;
     }
 
+    final rawHost = _hostController.text.trim();
+    final targetHost = rawHost.isNotEmpty ? rawHost : '192.168.40.13';
+    final targetPort = int.tryParse(_portController.text.trim()) ?? 43211;
+
+    // Guardar host y puerto en IdentityService antes de lanzar la petición HTTP
+    // para asegurar que nunca intente conectarse a localhost
+    await IdentityService.instance.updateDesktopNetwork(
+      host: targetHost,
+      port: targetPort,
+    );
+
     setState(() {
       _isLoading = true;
     });
 
     try {
-      // processPairing ya persiste el token y el host/port internamente
       await PairingService.instance.processPairing(
         pairingCode: validation.normalizedCode,
         host: targetHost,
@@ -94,7 +280,7 @@ class _PairingScreenState extends State<PairingScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = e.toString();
+          _errorMessage = e.toString().replaceFirst('Exception: ', '');
         });
       }
     } finally {
@@ -139,7 +325,7 @@ class _PairingScreenState extends State<PairingScreen> {
               ),
               const SizedBox(height: 32),
 
-              // Campo de entrada del código de 24 caracteres
+              // Campo de entrada del código de 24 caracteres con escáner QR conectado
               TextField(
                 controller: _codeController,
                 textAlign: TextAlign.center,
@@ -158,21 +344,119 @@ class _PairingScreenState extends State<PairingScreen> {
                 decoration: InputDecoration(
                   hintText: 'XXXX-XXXX-XXXX-XXXX-XXXX-XXXX',
                   errorText: _errorMessage,
-                  errorMaxLines: 2,
-                  prefixIcon: const Icon(Icons.qr_code_2, color: AppTheme.textTertiary),
+                  errorMaxLines: 3,
+                  prefixIcon: IconButton(
+                    icon: const Icon(Icons.qr_code_scanner_rounded, color: AppTheme.primary),
+                    tooltip: 'Escanear código QR',
+                    onPressed: _isLoading ? null : _openQrScanner,
+                  ),
+                  suffixIcon: IconButton(
+                    icon: const Icon(Icons.camera_alt_outlined, color: AppTheme.textSecondary),
+                    tooltip: 'Abrir cámara QR',
+                    onPressed: _isLoading ? null : _openQrScanner,
+                  ),
                 ),
                 onSubmitted: (_) => _handlePairing(),
               ),
 
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               const Text(
-                'El código contiene 24 caracteres alfanuméricos generados desde Desktop.',
+                'El código contiene 24 caracteres alfanuméricos generados desde Desktop o escanea el QR.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppTheme.textTertiary,
                   fontSize: 11,
                   height: 1.3,
                 ),
+              ),
+
+              const SizedBox(height: 28),
+
+              // Sección: Ajuste manual de Host / IP y Puerto LAN
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Host / IP del servidor',
+                          style: TextStyle(
+                            color: AppTheme.textSecondary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        TextField(
+                          controller: _hostController,
+                          keyboardType: TextInputType.text,
+                          style: const TextStyle(
+                            color: AppTheme.textPrimary,
+                            fontSize: 13,
+                            fontFamily: 'Courier',
+                          ),
+                          decoration: const InputDecoration(
+                            hintText: '192.168.40.13',
+                            hintStyle: TextStyle(
+                              color: AppTheme.textTertiary,
+                              fontFamily: 'Courier',
+                            ),
+                            prefixIcon: Icon(
+                              Icons.lan_outlined,
+                              size: 18,
+                              color: AppTheme.textTertiary,
+                            ),
+                            isDense: true,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 2,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Puerto',
+                          style: TextStyle(
+                            color: AppTheme.textSecondary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        TextField(
+                          controller: _portController,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                          style: const TextStyle(
+                            color: AppTheme.textPrimary,
+                            fontSize: 13,
+                            fontFamily: 'Courier',
+                          ),
+                          decoration: const InputDecoration(
+                            hintText: '43211',
+                            hintStyle: TextStyle(
+                              color: AppTheme.textTertiary,
+                              fontFamily: 'Courier',
+                            ),
+                            prefixIcon: Icon(
+                              Icons.tag,
+                              size: 18,
+                              color: AppTheme.textTertiary,
+                            ),
+                            isDense: true,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
 
               const SizedBox(height: 36),
@@ -188,4 +472,3 @@ class _PairingScreenState extends State<PairingScreen> {
     );
   }
 }
-
