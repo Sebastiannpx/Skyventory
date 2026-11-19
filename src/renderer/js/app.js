@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 1. Inicialización y Carga del Sistema
   try {
     const info = await window.navaAPI.getSystemInfo();
-    sidebarVersion.textContent = `${info.appName} v${info.version}`;
+    sidebarVersion.textContent = `${info.appName} SKV${info.version}`;
     await reloadModules();
   } catch (err) {
     console.error('Error inicializando sistema:', err);

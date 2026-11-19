@@ -1,6 +1,6 @@
 {
   "name": "project-core",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "description": "Plataforma de escritorio modular, local-first y configurable de Nava Lab",
   "main": "src/main/index.js",
   "scripts": {
@@ -17,8 +17,8 @@
     "electron-builder": "^26.18.0"
   },
   "build": {
-    "appId": "com.navalab.projectcore",
-    "productName": "Project Core",
+    "appId": "com.navalab.skyventory",
+    "productName": "Skyventory",
     "directories": {
       "output": "dist"
     },
@@ -36,7 +36,11 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
+      "createStartMenuShortcut": true,
+      "artifactName": "${productName} Setup ${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName} ${version}.${ext}"
     }
   },
   "dependencies": {

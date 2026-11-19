@@ -304,6 +304,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       isOnline ? 'CONECTADO' : 'OFFLINE',
                       textColor: isOnline ? AppTheme.statusOnline : AppTheme.statusOffline,
                     ),
+                    const Divider(color: AppTheme.border, height: 16),
+                    _buildDetailRow(
+                      'Versión',
+                      AppConstants.appVersion,
+                      isMono: true,
+                    ),
                   ],
                 ),
               ),

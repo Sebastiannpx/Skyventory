@@ -117,7 +117,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
               const SizedBox(height: 12),
               const Text(
-                'Offline-first • Sincronización LAN local',
+                'Versión SKV2.0.0 • Offline-first • Sincronización LAN local',
                 style: TextStyle(
                   color: AppTheme.textTertiary,
                   fontSize: 11,
