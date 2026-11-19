@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import '../core/app_theme.dart';
+import '../core/constants.dart';
 import '../models/device_identity.dart';
 import '../services/identity_service.dart';
 import '../services/sync_service.dart';
