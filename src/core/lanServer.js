@@ -108,7 +108,7 @@ class LanServer {
           if (payload && payload.cmd === 'DISCOVER_SKYVENTORY') {
             const response = Buffer.from(JSON.stringify({
               service: 'SKYVENTORY_DESKTOP',
-              version: '2.0.0',
+              version: '2.1.0',
               serverName: 'Skyventory Desktop Server',
               host: this.getLocalIpAddress(),
               port: this.port
@@ -156,7 +156,7 @@ class LanServer {
         return this._sendJson(res, 200, {
           status: 'ONLINE',
           app: 'Skyventory Desktop',
-          version: '2.0.0',
+          version: '2.1.0',
           serverTime: new Date().toISOString()
         });
       }
