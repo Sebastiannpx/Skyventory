@@ -6,8 +6,13 @@
 const OPERATION_TYPES = {
   SALE: 'SALE',
   ENTRY: 'ENTRY',
+  STOCK_IN: 'STOCK_IN',
   EXIT: 'EXIT',
-  ADJUSTMENT: 'ADJUSTMENT'
+  STOCK_OUT: 'STOCK_OUT',
+  ADJUSTMENT: 'ADJUSTMENT',
+  ZONE_TRANSFER: 'ZONE_TRANSFER',
+  TRANSFER: 'TRANSFER',
+  NEW_PRODUCT: 'NEW_PRODUCT'
 };
 
 const SYNC_STATUS = {
@@ -145,7 +150,16 @@ class SyncService {
    */
   _processSingleOperationInTx(device, op) {
     const operationId = op.operation_id || op.id;
-    const type = (op.type || '').toUpperCase();
+    let type = (op.type || '').toUpperCase();
+    
+    // Normalización de alias comunes desde Mobile o Desktop
+    if (type === 'STOCKIN' || type === 'ENTRADA') type = OPERATION_TYPES.STOCK_IN;
+    if (type === 'STOCKOUT' || type === 'SALIDA') type = OPERATION_TYPES.STOCK_OUT;
+    if (type === 'ZONETRANSFER' || type === 'CAMBIO_ZONA' || type === 'TRANSFER') type = OPERATION_TYPES.ZONE_TRANSFER;
+    if (type === 'VENTA') type = OPERATION_TYPES.SALE;
+    if (type === 'AJUSTE') type = OPERATION_TYPES.ADJUSTMENT;
+    if (type === 'NEWPRODUCT' || type === 'NUEVO_PRODUCTO') type = OPERATION_TYPES.NEW_PRODUCT;
+
     const productId = op.product_id || (op.payload && op.payload.product_id);
     const quantity = Number(op.quantity ?? (op.payload && op.payload.quantity) ?? 1);
     const clientTimestamp = op.timestamp || op.createdAt || new Date().toISOString();
@@ -156,7 +170,7 @@ class SyncService {
       const conflictRes = {
         operation_id: operationId,
         status: SYNC_STATUS.CONFLICT,
-        reason: `Tipo de operación "${type}" no soportado. Tipos permitidos: SALE, ENTRY, EXIT, ADJUSTMENT.`
+        reason: `Tipo de operación "${type}" no soportado. Tipos permitidos: SALE, ENTRY, STOCK_IN, EXIT, STOCK_OUT, ADJUSTMENT, ZONE_TRANSFER, TRANSFER.`
       };
       this._recordAuditLog(device, operationId, type, productId, quantity, op, conflictRes.status, conflictRes.reason, serverTimestamp, clientTimestamp);
       return conflictRes;
@@ -173,8 +187,119 @@ class SyncService {
       }
     }
 
-    // Comprobar stock (SALE / EXIT)
-    if (productRecord && (type === OPERATION_TYPES.SALE || type === OPERATION_TYPES.EXIT)) {
+    const employeeName = device ? (device.employeeName || device.employee_name || 'Operador') : 'Operador';
+    const employeeCode = (op.payload && op.payload.employee_code) || (device && (device.employeeCode || device.employee_code)) || 'OA-00000';
+    const terminalId = device ? (device.id || device.deviceId || 'SV-DESKTOP') : 'SV-DESKTOP';
+    const notes = op.notes || (op.payload && (op.payload.notes || op.payload.reason)) || '';
+
+    // Alta de Nuevo Producto desde Móvil (NEW_PRODUCT)
+    if (type === OPERATION_TYPES.NEW_PRODUCT) {
+      const payload = op.payload || {};
+      const modules = this.moduleService ? this.moduleService.getAllModules() : [];
+      const targetMod = modules.find(m => m.slug !== 'ventas' && m.slug !== 'sales') || modules[0];
+      if (!targetMod) {
+        return { operation_id: operationId, status: SYNC_STATUS.CONFLICT, reason: 'No existe ningún módulo de inventario para registrar el producto.' };
+      }
+      const sku = payload.sku || payload.codigo || productId || `SKU-${Date.now().toString().slice(-6)}`;
+      const prodName = payload.product_name || payload.descripcion || payload.nombre || 'Producto Móvil';
+      const initialStock = Number(payload.stock ?? payload.stock_inicial ?? quantity ?? 1);
+      const price = Number(payload.precio ?? payload.price ?? 0);
+      const zone = payload.zona || payload.zone || 'Almacén';
+
+      const created = this.recordService.createRecord(targetMod.id, {
+        codigo: sku,
+        descripcion: prodName,
+        precio: price,
+        stock: initialStock,
+        zona: zone,
+        icono: payload.icon || payload.category_icon || '📦'
+      });
+
+      this._recordAuditLog(device, operationId, type, created.id, initialStock, op, SYNC_STATUS.SYNCED, null, serverTimestamp, clientTimestamp);
+      this._recordMovementEntry(device, {
+        id: operationId,
+        productId: created.id,
+        productName: prodName,
+        movementType: 'ENTRADA',
+        quantity: initialStock,
+        fromZone: 'Móvil / Alta',
+        toZone: zone,
+        notes: payload.notes || `Alta de producto desde móvil (${sku})`,
+        createdAt: clientTimestamp
+      });
+
+      return {
+        operation_id: operationId,
+        status: SYNC_STATUS.SYNCED,
+        new_record_id: created.id,
+        sku
+      };
+    }
+
+    // Traslado de Zona (ZONE_TRANSFER / TRANSFER)
+    if (type === OPERATION_TYPES.ZONE_TRANSFER || type === OPERATION_TYPES.TRANSFER) {
+      const targetZone = op.target_zone || op.to_zone || op.new_zone || op.zone || (op.payload && (op.payload.target_zone || op.payload.to_zone || op.payload.new_zone || op.payload.zone || op.payload.z)) || 'Principal';
+      const sourceZone = op.source_zone || op.from_zone || (op.payload && (op.payload.source_zone || op.payload.from_zone)) || (productRecord ? (productRecord.data.zona || productRecord.data.zona_actual || 'General') : 'General');
+
+      if (!productRecord) {
+        const conflictRes = {
+          operation_id: operationId,
+          status: SYNC_STATUS.CONFLICT,
+          product_id: productId,
+          reason: `Producto "${productId}" no encontrado para traslado de zona.`
+        };
+        this._recordAuditLog(device, operationId, type, productId, quantity, op, conflictRes.status, conflictRes.reason, serverTimestamp, clientTimestamp);
+        return conflictRes;
+      }
+
+      const updatedData = {
+        ...productRecord.data,
+        zona: targetZone,
+        zona_actual: targetZone
+      };
+
+      this.db.prepare(
+        'UPDATE _records SET data_json = ?, updated_at = ? WHERE id = ?'
+      ).run(JSON.stringify(updatedData), new Date().toISOString(), productRecord.id);
+
+      const auditPayload = {
+        ...(op.payload || {}),
+        from_zone: sourceZone,
+        to_zone: targetZone,
+        product_name: productRecord.data.descripcion || productRecord.data.nombre || productId,
+        employee_code: employeeCode
+      };
+
+      this._recordAuditLog(device, operationId, type, productId, quantity, auditPayload, SYNC_STATUS.SYNCED, null, serverTimestamp, clientTimestamp);
+
+      // Registrar en Kardex / Bitácora de Movimientos
+      this._recordMovementEntry({
+        id: operationId,
+        productId,
+        productName: productRecord.data.descripcion || productRecord.data.nombre || productId,
+        movementType: 'CAMBIO_ZONA',
+        quantity: quantity || 1,
+        fromZone: sourceZone,
+        toZone: targetZone,
+        employeeName,
+        employeeCode,
+        terminalId,
+        notes,
+        createdAt: serverTimestamp
+      });
+
+      return {
+        operation_id: operationId,
+        status: SYNC_STATUS.SYNCED,
+        server_timestamp: serverTimestamp,
+        _isSale: false,
+        _productRecord: productRecord
+      };
+    }
+
+    // Comprobar stock (SALE / EXIT / STOCK_OUT)
+    const isOutOperation = (type === OPERATION_TYPES.SALE || type === OPERATION_TYPES.EXIT || type === OPERATION_TYPES.STOCK_OUT);
+    if (productRecord && isOutOperation) {
       const currentStock = Number(productRecord.data.stock ?? 0);
       if (currentStock < quantity) {
         const conflictRes = {
@@ -189,13 +314,13 @@ class SyncService {
     }
 
     // Actualizar stock dentro de la transacción abierta
-    if (productRecord && inventoryModuleId) {
-      const currentStock = Number(productRecord.data.stock ?? 0);
-      let newStock = currentStock;
+    let currentStock = productRecord ? Number(productRecord.data.stock ?? 0) : 0;
+    let newStock = currentStock;
 
-      if (type === OPERATION_TYPES.SALE || type === OPERATION_TYPES.EXIT) {
+    if (productRecord && inventoryModuleId) {
+      if (isOutOperation) {
         newStock = currentStock - quantity;
-      } else if (type === OPERATION_TYPES.ENTRY) {
+      } else if (type === OPERATION_TYPES.ENTRY || type === OPERATION_TYPES.STOCK_IN) {
         newStock = currentStock + quantity;
       } else if (type === OPERATION_TYPES.ADJUSTMENT) {
         newStock = quantity;
@@ -210,6 +335,39 @@ class SyncService {
     // Registrar en log de auditoría (dentro de la transacción)
     this._recordAuditLog(device, operationId, type, productId, quantity, op, SYNC_STATUS.SYNCED, null, serverTimestamp, clientTimestamp);
 
+    // Mapeo a Kardex de Movimientos
+    let movementType = 'AJUSTE';
+    let fromZone = productRecord ? (productRecord.data.zona || productRecord.data.zona_actual || 'General') : 'General';
+    let toZone = fromZone;
+
+    if (type === OPERATION_TYPES.SALE) {
+      movementType = 'VENTA';
+      toZone = 'Cliente';
+    } else if (type === OPERATION_TYPES.ENTRY || type === OPERATION_TYPES.STOCK_IN) {
+      movementType = 'ENTRADA';
+      fromZone = op.from_zone || 'Proveedor / Entrada';
+    } else if (type === OPERATION_TYPES.EXIT || type === OPERATION_TYPES.STOCK_OUT) {
+      movementType = 'SALIDA';
+      toZone = op.to_zone || 'Salida / Merma';
+    }
+
+    const prodName = productRecord ? (productRecord.data.descripcion || productRecord.data.nombre || productId) : ((op.payload && op.payload.product_name) || productId || 'Ítem');
+
+    this._recordMovementEntry({
+      id: operationId,
+      productId,
+      productName: prodName,
+      movementType,
+      quantity,
+      fromZone,
+      toZone,
+      employeeName,
+      employeeCode,
+      terminalId,
+      notes: notes || (type === OPERATION_TYPES.SALE ? `Venta $${(op.payload && (op.payload.total_amount ?? op.payload.total)) || 0}` : ''),
+      createdAt: serverTimestamp
+    });
+
     return {
       operation_id: operationId,
       status: SYNC_STATUS.SYNCED,
@@ -217,6 +375,111 @@ class SyncService {
       _isSale: type === OPERATION_TYPES.SALE,
       _productRecord: productRecord
     };
+  }
+
+  /**
+   * Registra una entrada en la tabla movements
+   */
+  _recordMovementEntry({
+    id,
+    productId,
+    productName,
+    movementType,
+    quantity,
+    fromZone,
+    toZone,
+    employeeName,
+    employeeCode,
+    terminalId,
+    notes,
+    createdAt
+  }) {
+    try {
+      this.db.prepare(`
+        INSERT OR REPLACE INTO movements (
+          id, product_id, product_name, movement_type, quantity, from_zone, to_zone, employee_name, employee_code, terminal_id, notes, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(
+        id || `MOV-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
+        productId || null,
+        productName || 'Ítem',
+        movementType || 'AJUSTE',
+        Number(quantity || 0),
+        fromZone || null,
+        toZone || null,
+        employeeName || 'Desconocido',
+        employeeCode || 'N/A',
+        terminalId || 'SV-DESKTOP',
+        notes || '',
+        createdAt || new Date().toISOString()
+      );
+    } catch (e) {
+      console.warn('[SyncService] Error registrando en tabla movements:', e.message);
+    }
+  }
+
+  /**
+   * Consulta pública de movimientos (Kardex) con paginación y filtros completos
+   */
+  getMovements({ limit = 50, offset = 0, type = null, product = null, employee = null, terminal = null, startDate = null, endDate = null } = {}) {
+    const whereClauses = [];
+    const params = [];
+
+    if (type && type !== 'ALL') {
+      const uType = type.toUpperCase();
+      if (uType === 'VENTA' || uType === 'SALE') {
+        whereClauses.push("movement_type = 'VENTA'");
+      } else if (uType === 'ENTRADA' || uType === 'ENTRY' || uType === 'STOCK_IN' || uType === 'STOCKIN') {
+        whereClauses.push("movement_type = 'ENTRADA'");
+      } else if (uType === 'SALIDA' || uType === 'EXIT' || uType === 'STOCK_OUT' || uType === 'STOCKOUT') {
+        whereClauses.push("movement_type = 'SALIDA'");
+      } else if (uType === 'CAMBIO_ZONA' || uType === 'ZONE_TRANSFER' || uType === 'TRANSFER') {
+        whereClauses.push("movement_type = 'CAMBIO_ZONA'");
+      } else if (uType === 'AJUSTE' || uType === 'ADJUSTMENT') {
+        whereClauses.push("movement_type = 'AJUSTE'");
+      } else {
+        whereClauses.push("movement_type = ?");
+        params.push(uType);
+      }
+    }
+
+    if (product && product.trim()) {
+      whereClauses.push("(product_id LIKE ? OR product_name LIKE ?)");
+      params.push(`%${product.trim()}%`, `%${product.trim()}%`);
+    }
+
+    if (employee && employee.trim()) {
+      whereClauses.push("(employee_name LIKE ? OR employee_code LIKE ?)");
+      params.push(`%${employee.trim()}%`, `%${employee.trim()}%`);
+    }
+
+    if (terminal && terminal.trim()) {
+      whereClauses.push("terminal_id LIKE ?");
+      params.push(`%${terminal.trim()}%`);
+    }
+
+    if (startDate) {
+      whereClauses.push("created_at >= ?");
+      params.push(startDate);
+    }
+    if (endDate) {
+      whereClauses.push("created_at <= ?");
+      params.push(endDate.includes('T') ? endDate : `${endDate}T23:59:59.999Z`);
+    }
+
+    const whereSql = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
+    const countRow = this.db.prepare(`SELECT COUNT(*) as count FROM movements ${whereSql}`).get(...params);
+    const totalCount = countRow ? countRow.count : 0;
+
+    const rows = this.db.prepare(`
+      SELECT * FROM movements
+      ${whereSql}
+      ORDER BY created_at DESC
+      LIMIT ? OFFSET ?
+    `).all(...params, limit, offset);
+
+    rows.totalCount = totalCount;
+    return rows;
   }
 
   /**
@@ -248,18 +511,21 @@ class SyncService {
   }
 
   _recordAuditLog(device, operationId, type, productId, quantity, payload, status, reason, serverTimestamp, clientTimestamp) {
+    const devId = device ? (device.id || device.deviceId || 'UNKNOWN') : 'UNKNOWN';
+    const empName = device ? (device.employeeName || device.employee_name || 'Desconocido') : 'Desconocido';
+
     this.db.prepare(`
       INSERT INTO _operations_log (
         operation_id, device_id, employee_name, type, product_id, quantity, payload_json, status, reason, server_timestamp, client_timestamp
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       operationId,
-      device ? device.id : 'UNKNOWN',
-      device ? device.employeeName : 'Desconocido',
+      devId,
+      empName,
       type,
       productId || null,
-      quantity,
-      JSON.stringify(payload),
+      Number(quantity || 0),
+      JSON.stringify(payload || {}),
       status,
       reason || null,
       serverTimestamp,
@@ -268,12 +534,19 @@ class SyncService {
   }
 
   _findProductRecord(productId) {
-    // Buscar en los módulos que tengan campo 'stock' o 'codigo'
+    if (!productId) return null;
+    const cleanId = String(productId).trim().toLowerCase();
     const modules = this.moduleService.listModules();
     for (const mod of modules) {
-      const records = this.recordService.listRecords(mod.id, { limit: 1000 });
+      const records = this.recordService.listRecords(mod.id, { limit: 10000 });
       for (const r of records) {
-        if (r.id === productId || r.data.codigo === productId || (r.data.descripcion && r.data.descripcion.toLowerCase() === productId.toLowerCase())) {
+        if (
+          r.id === productId ||
+          (r.data.codigo && String(r.data.codigo).trim().toLowerCase() === cleanId) ||
+          (r.data.sku && String(r.data.sku).trim().toLowerCase() === cleanId) ||
+          (r.data.descripcion && r.data.descripcion.toLowerCase() === cleanId) ||
+          (r.data.nombre && r.data.nombre.toLowerCase() === cleanId)
+        ) {
           return { record: r, moduleId: mod.id };
         }
       }
@@ -282,25 +555,77 @@ class SyncService {
   }
 
   /**
-   * Consulta el log de auditoría para el panel administrativo Desktop
+   * Consulta el log de auditoría / historial de movimientos para Desktop con filtros y paginación
    */
-  getOperationsLog({ limit = 50, offset = 0 } = {}) {
-    return this.db.prepare(`
+  getOperationsLog({ limit = 50, offset = 0, type = null, employee = null, startDate = null, endDate = null } = {}) {
+    const whereClauses = [];
+    const params = [];
+
+    if (type && type !== 'ALL') {
+      const upperType = type.toUpperCase();
+      if (upperType === 'SALE') {
+        whereClauses.push("type = 'SALE'");
+      } else if (upperType === 'STOCK_IN' || upperType === 'ENTRY') {
+        whereClauses.push("(type = 'ENTRY' OR type = 'STOCK_IN')");
+      } else if (upperType === 'STOCK_OUT' || upperType === 'EXIT') {
+        whereClauses.push("(type = 'EXIT' OR type = 'STOCK_OUT')");
+      } else if (upperType === 'ZONE_TRANSFER' || upperType === 'TRANSFER') {
+        whereClauses.push("(type = 'ZONE_TRANSFER' OR type = 'TRANSFER')");
+      } else {
+        whereClauses.push("type = ?");
+        params.push(upperType);
+      }
+    }
+
+    if (employee && employee.trim()) {
+      whereClauses.push("employee_name LIKE ?");
+      params.push(`%${employee.trim()}%`);
+    }
+
+    if (startDate) {
+      whereClauses.push("server_timestamp >= ?");
+      params.push(startDate);
+    }
+    if (endDate) {
+      whereClauses.push("server_timestamp <= ?");
+      params.push(endDate.includes('T') ? endDate : `${endDate}T23:59:59.999Z`);
+    }
+
+    const whereSql = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
+
+    const countRow = this.db.prepare(`SELECT COUNT(*) as count FROM _operations_log ${whereSql}`).get(...params);
+    const totalCount = countRow ? countRow.count : 0;
+
+    const rows = this.db.prepare(`
       SELECT * FROM _operations_log
+      ${whereSql}
       ORDER BY server_timestamp DESC
       LIMIT ? OFFSET ?
-    `).all(limit, offset).map((row) => ({
-      operationId: row.operation_id,
-      deviceId: row.device_id,
-      employeeName: row.employee_name,
-      type: row.type,
-      productId: row.product_id,
-      quantity: row.quantity,
-      status: row.status,
-      reason: row.reason,
-      serverTimestamp: row.server_timestamp,
-      clientTimestamp: row.client_timestamp
-    }));
+    `).all(...params, limit, offset);
+
+    const items = rows.map((row) => {
+      let parsedPayload = {};
+      try {
+        parsedPayload = JSON.parse(row.payload_json || '{}');
+      } catch (_) {}
+
+      return {
+        operationId: row.operation_id,
+        deviceId: row.device_id,
+        employeeName: row.employee_name,
+        type: row.type,
+        productId: row.product_id,
+        quantity: row.quantity,
+        payload: parsedPayload,
+        status: row.status,
+        reason: row.reason,
+        serverTimestamp: row.server_timestamp,
+        clientTimestamp: row.client_timestamp
+      };
+    });
+
+    items.totalCount = totalCount;
+    return items;
   }
 
   /**
@@ -317,10 +642,12 @@ class SyncService {
           id: r.id,
           moduleId: mod.id,
           moduleName: mod.name,
-          code: r.data.codigo || r.id.substring(0, 8),
+          code: r.data.codigo || r.data.sku || r.id.substring(0, 8),
           description: r.data.descripcion || r.data.nombre || 'Sin descripción',
           price: Number(r.data.precio ?? r.data.costo ?? 0),
-          stock: Number(r.data.stock ?? 0)
+          stock: Number(r.data.stock ?? 0),
+          zone: r.data.zona || r.data.zona_actual || 'Principal',
+          zona: r.data.zona || r.data.zona_actual || 'Principal'
         });
       }
     }
@@ -363,9 +690,9 @@ class SyncService {
         descripcion: payload.product_name || (productRecord ? productRecord.data.descripcion : 'Venta Móvil'),
         cantidad: quantity,
         total: totalAmount,
-        vendedor: device ? device.employeeName : 'Desconocido',
-        codigo_empleado: employeeCode || 'N/A',
-        dispositivo: device ? device.id : 'N/A'
+        vendedor: device ? (device.employeeName || device.employee_name || 'Desconocido') : 'Desconocido',
+        codigo_empleado: employeeCode || (device ? (device.employeeCode || device.employee_code) : 'N/A') || 'N/A',
+        dispositivo: device ? (device.id || device.deviceId || 'N/A') : 'N/A'
       });
     } catch (e) {
       console.warn('[SyncService] No se pudo registrar en módulo de ventas:', e.message);
@@ -378,7 +705,7 @@ class SyncService {
   getSalesCrossAnalysis() {
     const rows = this.db.prepare(`
       SELECT * FROM _operations_log
-      WHERE type = 'SALE' AND status = 'SYNCED'
+      WHERE (type = 'SALE' OR type = 'VENTA') AND status = 'SYNCED'
       ORDER BY server_timestamp DESC
     `).all();
 

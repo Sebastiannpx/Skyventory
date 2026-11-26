@@ -47,7 +47,7 @@ test('Fase 3: Motor Estadístico Determinista y Matriz de Características', asy
     assert.equal(trend.slope, -20);
   });
 
-  await t.test('extractFeatureMatrix debe normalizar datos entre 0 y 1 para la IA en Python', () => {
+  await t.test('extractFeatureMatrix debe normalizar datos entre 0 y 1 para análisis multivariado local', () => {
     const records = [
       { data: { peso_bruto: 10, costo: 100 } },
       { data: { peso_bruto: 20, costo: 200 } },

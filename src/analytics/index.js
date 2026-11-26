@@ -1,10 +1,10 @@
 /**
- * Project Core - Motor Estadístico Determinista
+ * Project Core - Motor Estadístico Determinista Local
  * Estudio: Nava Lab
  * 
  * Principio: Cálculos matemáticos exactos, reproducibles y sin alucinaciones.
- * Sirve como base para el Plan Gratis y alimenta de matrices de características
- * a los modelos de IA en Python (Planes Plus, Pro y Ultra).
+ * Sirve como motor de análisis local-first con cómputo de métricas descriptivas
+ * y regresión lineal determinista en SQLite.
  */
 
 class AnalyticsService {
@@ -159,7 +159,7 @@ class AnalyticsService {
   }
 
   /**
-   * Prepara una matriz numérica normalizada para alimentar a Python / IA local
+   * Prepara una matriz numérica normalizada para análisis multivariado local
    * Extrae columnas numéricas, normaliza con Min-Max (0 a 1) y maneja valores nulos
    */
   static extractFeatureMatrix(records, numericKeys) {

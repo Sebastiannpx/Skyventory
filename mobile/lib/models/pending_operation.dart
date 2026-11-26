@@ -1,8 +1,29 @@
 enum OperationType {
-  sale,      // Nueva venta
-  stockIn,   // Entrada de stock
-  stockOut,  // Salida / Merma / Traslado
-  scanAudit, // Verificación física por escáner
+  sale,         // Nueva venta (SALE)
+  stockIn,      // Entrada de stock (STOCK_IN)
+  stockOut,     // Salida de stock (STOCK_OUT)
+  zoneTransfer, // Cambio de zona (ZONE_TRANSFER)
+  scanAudit,    // Verificación física por escáner (SCAN_AUDIT)
+  newProduct,   // Registro de nuevo producto desde móvil (NEW_PRODUCT)
+}
+
+extension OperationTypeWire on OperationType {
+  String get wireName {
+    switch (this) {
+      case OperationType.sale:
+        return 'SALE';
+      case OperationType.stockIn:
+        return 'STOCK_IN';
+      case OperationType.stockOut:
+        return 'STOCK_OUT';
+      case OperationType.zoneTransfer:
+        return 'ZONE_TRANSFER';
+      case OperationType.scanAudit:
+        return 'SCAN_AUDIT';
+      case OperationType.newProduct:
+        return 'NEW_PRODUCT';
+    }
+  }
 }
 
 enum SyncStatus {

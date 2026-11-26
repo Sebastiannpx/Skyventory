@@ -78,8 +78,8 @@ class DesktopSyncService {
       final payload = {
         'operations': pendingOps.map((op) => {
           'operation_id': op.id,
-          'type': op.type.name.toUpperCase(),
-          'product_id': op.payload['product_id'] ?? op.payload['action'],
+          'type': op.type.wireName,
+          'product_id': op.payload['product_id'] ?? op.payload['action'] ?? op.payload['codigo'],
           'quantity': op.payload['quantity'] ?? 1,
           'timestamp': op.createdAt.toIso8601String(),
           'payload': op.payload
@@ -131,5 +131,30 @@ class DesktopSyncService {
       _state = ConnectionStateLAN.offline;
       return 0;
     }
+  }
+
+  /// Obtiene el catálogo de productos desde Skyventory Desktop para consulta offline
+  Future<List<Map<String, dynamic>>> fetchProductsCatalog() async {
+    final identity = await IdentityService.instance.getIdentity();
+    final host = identity.desktopHost ?? '127.0.0.1';
+    final port = identity.desktopPort ?? 43211;
+
+    final url = Uri.parse('http://$host:$port/api/v1/products');
+    try {
+      final res = await http.get(
+        url,
+        headers: {
+          'X-Device-Id': identity.deviceId,
+          'X-Pairing-Token': identity.pairingToken ?? '',
+        },
+      ).timeout(const Duration(seconds: 4));
+
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body) as Map<String, dynamic>;
+        final list = (data['products'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+        return list;
+      }
+    } catch (_) {}
+    return [];
   }
 }

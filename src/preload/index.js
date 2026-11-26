@@ -49,9 +49,30 @@ contextBridge.exposeInMainWorld('navaAPI', {
   },
   sync: {
     getOperationsLog: (options = {}) => ipcRenderer.invoke('sync:get-operations-log', options),
-    getSalesCrossAnalysis: () => ipcRenderer.invoke('sync:get-sales-cross-analysis')
+    getSalesCrossAnalysis: () => ipcRenderer.invoke('sync:get-sales-cross-analysis'),
+    onSyncReceived: (cb) => {
+      const handler = (_event, data) => cb(data);
+      ipcRenderer.on('lan:sync-received', handler);
+      return () => ipcRenderer.removeListener('lan:sync-received', handler);
+    }
+  },
+  movements: {
+    list: (options = {}) => ipcRenderer.invoke('movements:list', options),
+    record: (movement) => ipcRenderer.invoke('movements:record', movement)
   },
   utils: {
-    generateQrSvg: (text) => ipcRenderer.invoke('utils:generate-qr-svg', text)
+    generateQrSvg: (text, options = {}) => ipcRenderer.invoke('utils:generate-qr-svg', text, options),
+    generateQrDataUrl: (text, options = {}) => ipcRenderer.invoke('utils:generate-qr-data-url', text, options)
+  },
+  backup: {
+    exportJson: (clientSettings = {}) => ipcRenderer.invoke('backup:export-json', clientSettings),
+    previewJson: () => ipcRenderer.invoke('backup:preview-json'),
+    restoreJson: (filePath) => ipcRenderer.invoke('backup:restore-json', filePath)
+  },
+  windowControls: {
+    minimize: () => ipcRenderer.invoke('window:minimize'),
+    maximize: () => ipcRenderer.invoke('window:maximize'),
+    close: () => ipcRenderer.invoke('window:close'),
+    isMaximized: () => ipcRenderer.invoke('window:is-maximized')
   }
 });

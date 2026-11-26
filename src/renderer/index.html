@@ -1,60 +1,68 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: blob: file:;">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Skyventory</title>
+  <title>SKV v2.3.0 — Skyventory Desktop</title>
   <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
+  <!-- SPLASH SCREEN DE ENTRADA CON LOGO OFICIAL (~1.3s desmontado post-animación) -->
+  <div id="app-splash-screen" class="splash-screen-overlay">
+    <div class="splash-content">
+      <img src="assets/splash-logo.svg" alt="Skyventory" class="splash-logo" width="180" height="180">
+      <div class="splash-glow"></div>
+    </div>
+  </div>
+
   <div class="workspace-layout">
     
-    <!-- SIDEBAR DE NAVEGACIÓN (Inspiración macOS + Linux GTK/GNOME) -->
+    <!-- SIDEBAR DE NAVEGACIÓN -->
     <aside class="sidebar">
       
-      <!-- Cabecera de ventana estilo Mac / Windows -->
+      <!-- Cabecera de ventana con macOS Traffic Lights Reales y Funcionales -->
       <div class="sidebar-header">
-        <div class="window-decorations">
-          <span class="window-dot dot-close"></span>
-          <span class="window-dot dot-minimize"></span>
-          <span class="window-dot dot-expand"></span>
+        <div class="window-decorations" id="window-traffic-lights">
+          <button class="mac-traffic-btn btn-mac-close" id="btn-win-close" title="Cerrar ventana" type="button">
+            <span class="mac-traffic-glyph">&times;</span>
+          </button>
+          <button class="mac-traffic-btn btn-mac-minimize" id="btn-win-minimize" title="Minimizar" type="button">
+            <span class="mac-traffic-glyph">&minus;</span>
+          </button>
+          <button class="mac-traffic-btn btn-mac-maximize" id="btn-win-maximize" title="Maximizar / Restaurar" type="button">
+            <span class="mac-traffic-glyph">&#x2922;</span>
+          </button>
         </div>
         <div class="brand-box">
-          <div class="brand-logo">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-              <polyline points="2 17 12 22 22 17"></polyline>
-              <polyline points="2 12 12 17 22 12"></polyline>
-            </svg>
-          </div>
+          <img class="brand-logo-img" src="assets/icon.svg" alt="Skyventory" width="32" height="32">
           <div class="brand-info">
             <span class="brand-org">Skyventory</span>
-            <span class="brand-app">Skyventory</span>
+            <span class="brand-app">SKV v2.3.0</span>
           </div>
         </div>
       </div>
 
-      <!-- Selector de Edición / Licencia del Sistema -->
+      <!-- Tarjeta de Espacio Activo y Estado Local -->
       <div class="tier-card">
         <div class="tier-card-header">
-          <span class="tier-tag">LICENCIA LOCAL</span>
+          <span class="tier-tag">LOCAL-FIRST WAL</span>
+          <span class="badge-mini-status">Activo</span>
         </div>
-        <div class="tier-select-wrapper">
-          <select id="select-plan-tier" class="tier-select">
-            <option value="gratis">Edición Estándar (1k)</option>
-            <option value="plus">Edición Negocio (4k)</option>
-            <option value="pro">Edición Profesional (8k)</option>
-            <option value="ultra">Edición Enterprise (16k)</option>
-          </select>
+        <div class="workspace-chip">
+          <span class="workspace-icon">🏢</span>
+          <div class="workspace-text">
+            <strong>Terminal Principal</strong>
+            <small>Base de datos SQLite local</small>
+          </div>
         </div>
       </div>
 
-      <!-- Lista de Espacios de Trabajo / Módulos -->
+      <!-- Lista de Espacios de Trabajo / Módulos (Solo Módulos Personalizados de Usuario) -->
       <nav class="sidebar-nav">
         <div class="nav-header">
           <span class="nav-title">MÓDULOS ACTIVOS</span>
-          <button id="btn-open-create-module" class="btn-icon-add" title="Crear nuevo módulo">
+          <button id="btn-open-create-module" class="btn-icon-add" title="Crear nuevo módulo de inventario">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -71,9 +79,9 @@
       <div class="sidebar-footer">
         <div class="system-status">
           <span class="pulse-dot"></span>
-          <span class="status-title">SQLite Local Activo</span>
+          <span class="status-title">SQLite Local WAL</span>
         </div>
-        <span class="version-tag" id="sidebar-version">SKV2.1.0</span>
+        <span class="version-tag" id="sidebar-version">Skyventory v2.2.1</span>
       </div>
     </aside>
 
@@ -85,7 +93,7 @@
         <div class="topbar-left">
           <div class="module-heading">
             <div id="current-module-icon-badge" class="module-icon-badge">
-              <span id="current-module-icon">📦</span>
+              <span id="current-module-icon">💎</span>
             </div>
             <div class="module-titles">
               <div class="title-with-actions">
@@ -97,7 +105,7 @@
                   </svg>
                 </button>
               </div>
-              <p id="current-module-desc">Gestión y control de registros</p>
+              <p id="current-module-desc">Gestión y control de inventario</p>
             </div>
           </div>
         </div>
@@ -112,6 +120,35 @@
             <input type="text" id="input-search" placeholder="Buscar en tabla..." autocomplete="off">
           </div>
 
+          <!-- Indicador de Operador y Terminal Conectado (Identidad en Vivo) -->
+          <div id="topbar-active-operator-badge" class="topbar-operator-pill" title="Terminales y Operadores Conectados">
+            <span class="operator-pulse-dot"></span>
+            <span id="topbar-operator-text">SV-SERVER / Sin terminal</span>
+          </div>
+
+          <!-- Botón Escáner / Lector QR Multifunción (Venta, Consulta, Cambio de Zona) -->
+          <button id="btn-open-scanner" class="btn-subtle" title="Lector y Escáner QR Multifunción (Venta, Consulta, Cambio de Zona)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
+              <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+              <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+              <line x1="7" y1="12" x2="17" y2="12"></line>
+            </svg>
+            <span>Escanear QR</span>
+          </button>
+
+          <!-- Botón Imprimir Lote QR -->
+          <button id="btn-batch-qr" class="btn-subtle" title="Generar e imprimir lote de etiquetas QR">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+            <span>Imprimir Lote QR</span>
+          </button>
+
           <!-- Acción Principal: Nuevo Registro -->
           <button id="btn-open-create-record" class="btn-primary">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -120,10 +157,18 @@
             </svg>
             <span>Nuevo Registro</span>
           </button>
+
+          <!-- Botón de Engranaje (⚙️ Ajustes) -->
+          <button id="btn-open-settings" class="btn-icon-gear" title="Configuración y Ajustes (Tema, Red LAN, Dispositivos)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
         </div>
       </header>
 
-      <!-- BARRA DE PESTAÑAS (SEGMENTOS MODERNOS TIPO MAC) -->
+      <!-- BARRA DE PESTAÑAS SEGMENTADAS (Horizontal en cabecera principal) -->
       <div class="tabs-segment-bar">
         <div class="segmented-control">
           <button id="tab-records" class="segment-btn active">
@@ -134,6 +179,29 @@
             </svg>
             <span>Inventario y Registros</span>
           </button>
+
+          <!-- PESTAÑA: VENTAS MÓVILES REUBICADA CON BADGE EN TIEMPO REAL -->
+          <button id="tab-sales" class="segment-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="21" r="1"></circle>
+              <circle cx="20" cy="21" r="1"></circle>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            <span>Ventas Móviles</span>
+            <span class="badge-count-pill badge-sales-pill" id="sales-counter-pill">0</span>
+          </button>
+
+          <button id="tab-movements" class="segment-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 1 21 5 17 9"></polyline>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+            <span>Historial de Movimientos</span>
+            <span class="badge-count-pill" id="movements-counter-pill">0</span>
+          </button>
+
           <button id="tab-analytics" class="segment-btn">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="18" y1="20" x2="18" y2="10"></line>
@@ -141,21 +209,6 @@
               <line x1="6" y1="20" x2="6" y2="14"></line>
             </svg>
             <span>Métricas y Estadísticas</span>
-          </button>
-          <button id="tab-devices" class="segment-btn">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
-              <line x1="12" y1="18" x2="12.01" y2="18"></line>
-            </svg>
-            <span>Dispositivos Móviles (LAN)</span>
-          </button>
-          <button id="tab-ai" class="segment-btn disabled" disabled title="Módulo en desarrollo (Fase 4: Python)">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-            </svg>
-            <span>Módulo IA</span>
-            <span class="badge-disabled-pill">Próximamente</span>
           </button>
         </div>
       </div>
@@ -182,8 +235,10 @@
           
           <div id="table-empty-state" class="empty-state-box" style="display: none;">
             <div class="empty-state-icon">
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
               </svg>
             </div>
             <h3>Sin registros todavía</h3>
@@ -191,13 +246,245 @@
           </div>
 
           <div class="table-statusbar">
+            <div class="pagination-controls">
+              <button id="btn-prev-page-records" class="btn-pagination" title="Página anterior">&larr; Anterior</button>
+              <span id="page-indicator-records" class="pagination-info">Página 1</span>
+              <button id="btn-next-page-records" class="btn-pagination" title="Página siguiente">Siguiente &rarr;</button>
+              <select id="select-page-size-records" class="pagination-select">
+                <option value="25">25 / pág</option>
+                <option value="50" selected>50 / pág</option>
+                <option value="100">100 / pág</option>
+              </select>
+            </div>
             <span id="records-counter">Mostrando 0 registros</span>
-            <span class="storage-info">Motor: SQLite Local WAL</span>
+            <span class="storage-info">Motor: SQLite WAL</span>
           </div>
         </div>
       </section>
 
-      <!-- VISTA 2: MÉTRICAS Y ESTADÍSTICAS DETERMINISTAS -->
+      <!-- VISTA 2: VENTAS MÓVILES CONSOLIDADAS (LAN SYNC) -->
+      <section id="view-sales" class="view-panel">
+        <div class="data-surface-card pad-lg">
+          <div class="analytics-top-bar">
+            <div>
+              <h2 class="section-heading">Ventas Móviles Consolidadas (LAN Sync)</h2>
+              <p class="section-subheading">Control de ventas enviadas desde terminales Skyventory Mobile, recaudación y rendimiento de vendedores.</p>
+            </div>
+            <button id="btn-refresh-sales" class="btn-subtle">
+              ↻ Actualizar Ventas
+            </button>
+          </div>
+
+          <!-- KPIs de Ventas Móviles -->
+          <div class="kpi-grid" style="margin-top: 14px; margin-bottom: 20px;">
+            <div class="kpi-card">
+              <span class="kpi-label">Total Facturado Móvil</span>
+              <span id="kpi-sales-amount" class="kpi-value" style="color: var(--color-success);">$0.00</span>
+              <span class="kpi-sub">Ingresos acumulados</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Ventas Sincronizadas</span>
+              <span id="kpi-sales-count" class="kpi-value" style="color: var(--accent-primary);">0</span>
+              <span class="kpi-sub">Transacciones procesadas</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Vendedores Activos</span>
+              <span id="kpi-sales-employees" class="kpi-value">0</span>
+              <span class="kpi-sub">Operadores con ventas</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Ticket Promedio Móvil</span>
+              <span id="kpi-sales-ticket-avg" class="kpi-value">$0.00</span>
+              <span class="kpi-sub">Promedio por venta</span>
+            </div>
+          </div>
+
+          <!-- Cruce y Rendimiento por Empleado -->
+          <div style="margin-bottom: 24px;">
+            <h3 style="font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Cruce de Datos: Rendimiento por Empleado</h3>
+            <div class="table-scroll-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Empleado</th>
+                    <th>Código Único</th>
+                    <th>Terminal ID</th>
+                    <th>Ventas Realizadas</th>
+                    <th>Total Facturado</th>
+                    <th>Última Venta</th>
+                  </tr>
+                </thead>
+                <tbody id="sales-cross-table-body">
+                  <tr>
+                    <td colspan="6" style="text-align: center; color: var(--text-tertiary); padding: 16px;">
+                      Aún no se han recibido ventas sincronizadas desde el móvil.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Transacciones Recientes Sincronizadas -->
+          <div>
+            <h3 style="font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Registro de Ventas Recientes</h3>
+            <div class="table-scroll-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width: 140px;">Op ID</th>
+                    <th>Producto / Artículo</th>
+                    <th>Cantidad</th>
+                    <th>Monto Total</th>
+                    <th>Vendedor</th>
+                    <th>Código Empleado</th>
+                    <th>Terminal</th>
+                    <th>Fecha y Hora</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-sales-table-body">
+                  <tr>
+                    <td colspan="8" style="text-align: center; color: var(--text-tertiary); padding: 18px;">
+                      Sin ventas sincronizadas aún.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- VISTA 3: HISTORIAL DE MOVIMIENTOS DEDICADO -->
+      <section id="view-movements" class="view-panel">
+        <div class="data-surface-card pad-lg">
+          <div class="analytics-top-bar">
+            <div>
+              <h2 class="section-heading">Historial de Movimientos y Auditoría</h2>
+              <p class="section-subheading">Trazabilidad consolidada de ventas móviles, entradas, salidas y traslados de zona sincronizados.</p>
+            </div>
+            <button id="btn-refresh-movements" class="btn-subtle">
+              ↻ Actualizar Historial
+            </button>
+          </div>
+
+          <!-- Filtros Avanzados (Tipo, Producto, Empleado, Terminal, Fechas) -->
+          <div class="filters-panel">
+            <div class="filter-item">
+              <label for="filter-mov-type">Tipo de Operación:</label>
+              <select id="filter-mov-type" class="custom-select">
+                <option value="ALL">Todos los Movimientos</option>
+                <option value="VENTA">Ventas (VENTA)</option>
+                <option value="ENTRADA">Entradas de Stock (ENTRADA)</option>
+                <option value="SALIDA">Salidas de Stock (SALIDA)</option>
+                <option value="CAMBIO_ZONA">Traslados de Zona (CAMBIO_ZONA)</option>
+                <option value="AJUSTE">Ajustes de Inventario (AJUSTE)</option>
+              </select>
+            </div>
+
+            <div class="filter-item">
+              <label for="filter-mov-product">Producto / SKU:</label>
+              <input type="text" id="filter-mov-product" placeholder="Buscar por producto o SKU..." class="filter-input">
+            </div>
+
+            <div class="filter-item">
+              <label for="filter-mov-employee">Empleado:</label>
+              <input type="text" id="filter-mov-employee" placeholder="Nombre o código OA-..." class="filter-input">
+            </div>
+
+            <div class="filter-item">
+              <label for="filter-mov-terminal">Terminal:</label>
+              <input type="text" id="filter-mov-terminal" placeholder="SV-XXXXXXXX..." class="filter-input">
+            </div>
+
+            <div class="filter-item">
+              <label for="filter-mov-start-date">Desde:</label>
+              <input type="date" id="filter-mov-start-date" class="filter-input">
+            </div>
+
+            <div class="filter-item">
+              <label for="filter-mov-end-date">Hasta:</label>
+              <input type="date" id="filter-mov-end-date" class="filter-input">
+            </div>
+
+            <div class="filter-actions">
+              <button id="btn-apply-filters-mov" class="btn-primary" style="padding: 6px 12px; font-size: 11px;">
+                Filtrar
+              </button>
+              <button id="btn-reset-filters-mov" class="btn-ghost" style="padding: 6px 10px; font-size: 11px;">
+                Limpiar
+              </button>
+            </div>
+          </div>
+
+          <!-- Mini KPIs de Movimientos -->
+          <div class="kpi-grid-5">
+            <div class="kpi-mini-card">
+              <span class="kpi-mini-label">Total Movimientos</span>
+              <h4 id="kpi-mov-total" class="kpi-mini-val">0</h4>
+            </div>
+            <div class="kpi-mini-card">
+              <span class="kpi-mini-label">Ventas Móviles</span>
+              <h4 id="kpi-mov-sales" class="kpi-mini-val" style="color: var(--color-success);">0</h4>
+            </div>
+            <div class="kpi-mini-card">
+              <span class="kpi-mini-label">Entradas Stock</span>
+              <h4 id="kpi-mov-in" class="kpi-mini-val" style="color: var(--accent-primary);">0</h4>
+            </div>
+            <div class="kpi-mini-card">
+              <span class="kpi-mini-label">Salidas Stock</span>
+              <h4 id="kpi-mov-out" class="kpi-mini-val" style="color: var(--color-danger);">0</h4>
+            </div>
+            <div class="kpi-mini-card">
+              <span class="kpi-mini-label">Traslados Zona</span>
+              <h4 id="kpi-mov-transfers" class="kpi-mini-val" style="color: var(--color-warning);">0</h4>
+            </div>
+          </div>
+
+          <!-- Tabla de Movimientos Paginada -->
+          <div class="table-scroll-wrapper" style="margin-top: 14px;">
+            <table class="data-table" id="movements-table">
+              <thead>
+                <tr>
+                  <th style="width: 45px;">#</th>
+                  <th>Fecha/Hora</th>
+                  <th>Tipo</th>
+                  <th>Producto / SKU</th>
+                  <th>Cantidad</th>
+                  <th>Empleado &amp; Código</th>
+                  <th>Terminal</th>
+                  <th>Detalle / Zona</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="movements-table-body">
+                <tr>
+                  <td colspan="9" style="text-align: center; color: var(--text-tertiary); padding: 24px;">
+                    Cargando historial de movimientos...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-statusbar">
+            <div class="pagination-controls">
+              <button id="btn-prev-page-mov" class="btn-pagination">&larr; Anterior</button>
+              <span id="page-indicator-mov" class="pagination-info">Página 1</span>
+              <button id="btn-next-page-mov" class="btn-pagination">Siguiente &rarr;</button>
+              <select id="select-page-size-mov" class="pagination-select">
+                <option value="20" selected>20 / pág</option>
+                <option value="50">50 / pág</option>
+                <option value="100">100 / pág</option>
+              </select>
+            </div>
+            <span id="movements-total-counter">Total: 0 movimientos</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 4: MÉTRICAS Y ESTADÍSTICAS DETERMINISTAS -->
       <section id="view-analytics" class="view-panel">
         <div class="data-surface-card pad-lg">
           <div class="analytics-top-bar">
@@ -217,106 +504,144 @@
         </div>
       </section>
 
-      <!-- VISTA 3: DISPOSITIVOS MÓVILES Y SERVIDOR LAN (V2.0.0) -->
-      <section id="view-devices" class="view-panel">
-        <div class="data-surface-card pad-lg">
-          <div class="analytics-top-bar">
+    </main>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODALES DE CONTROL                                                        -->
+  <!-- ========================================================================= -->
+
+  <!-- MODAL: AJUSTES CENTRALIZADO (⚙️ Ajustes) -->
+  <div id="modal-settings" class="modal-overlay">
+    <div class="modal-card modal-card-wide settings-modal-card">
+      <div class="modal-card-header">
+        <div class="header-icon-title">
+          <span class="settings-header-icon">⚙️</span>
+          <div>
+            <h2 class="modal-card-title">Configuración y Ajustes</h2>
+            <p class="modal-card-subtitle">Personalización de tema, conectividad de red LAN y dispositivos móviles vinculados.</p>
+          </div>
+        </div>
+        <button class="modal-close-btn" id="btn-close-settings">&times;</button>
+      </div>
+
+      <div class="modal-card-body settings-body">
+        
+        <!-- SECCIÓN 1: SELECTOR DE TEMA CLARO / OSCURO -->
+        <div class="settings-section">
+          <h3 class="settings-section-title">
+            <span class="section-title-icon">🎨</span>
+            <span>Apariencia y Tema</span>
+          </h3>
+          <p class="settings-section-desc">Selecciona el modo visual preferido. La configuración se almacena localmente de forma persistente.</p>
+          
+          <div class="theme-cards-grid">
+            <div class="theme-card active" id="theme-card-dark" data-theme-target="dark">
+              <div class="theme-card-preview preview-dark">
+                <div class="preview-sidebar"></div>
+                <div class="preview-content">
+                  <div class="preview-bar"></div>
+                  <div class="preview-block"></div>
+                </div>
+              </div>
+              <div class="theme-card-info">
+                <strong>Modo Oscuro (Dark)</strong>
+                <span>Slate &amp; Zinc de alto contraste</span>
+              </div>
+              <span class="theme-check-icon">✓</span>
+            </div>
+
+            <div class="theme-card" id="theme-card-light" data-theme-target="light">
+              <div class="theme-card-preview preview-light">
+                <div class="preview-sidebar"></div>
+                <div class="preview-content">
+                  <div class="preview-bar"></div>
+                  <div class="preview-block"></div>
+                </div>
+              </div>
+              <div class="theme-card-info">
+                <strong>Modo Claro (Light)</strong>
+                <span>Limpio, nítido y ergonómico</span>
+              </div>
+              <span class="theme-check-icon">✓</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCIÓN 2: RED LAN Y SERVIDOR LOCAL -->
+        <div class="settings-section">
+          <h3 class="settings-section-title">
+            <span class="section-title-icon">🌐</span>
+            <span>Servidor LAN y Conectividad Local</span>
+          </h3>
+          <p class="settings-section-desc">Punto de enlace HTTP/UDP para que Skyventory Mobile sincronice datos sin requerir Internet.</p>
+          
+          <div class="lan-config-box">
+            <div class="lan-info-row">
+              <div class="lan-status-indicator">
+                <span class="pulse-dot" id="settings-lan-dot"></span>
+                <span id="settings-lan-status-text">Servidor LAN Activo</span>
+              </div>
+              <div class="lan-endpoint-badge" id="settings-lan-endpoint">
+                http://127.0.0.1:43211
+              </div>
+            </div>
+
+            <div class="lan-actions-row">
+              <button id="btn-toggle-lan-server" class="btn-subtle">
+                Detener Servidor
+              </button>
+              <button id="btn-restart-lan-server" class="btn-subtle">
+                Reiniciar Conexión
+              </button>
+              <button id="btn-settings-pair-device" class="btn-primary" style="margin-left: auto;">
+                + Vincular Nuevo Terminal
+              </button>
+            </div>
+          </div>
+
+          <!-- Tarjeta de Código de Pairing Activo (Dentro de Ajustes) -->
+          <div id="settings-pairing-card" class="pairing-active-card" style="display: none;">
+            <div class="pairing-card-grid">
+              <div id="settings-pairing-qr" class="pairing-qr-wrapper">
+                <!-- SVG del QR generado dinámicamente -->
+              </div>
+              <div class="pairing-details">
+                <span class="badge-pill">VINCULACIÓN INMEDIATA (CÓDIGO DE 24 CARACTERES)</span>
+                <h3 id="settings-pairing-code-display" class="pairing-code-text">
+                  XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
+                </h3>
+                <p class="pairing-instructions">
+                  Escanea el código QR desde Skyventory Mobile o ingresa los 24 caracteres. Expira en <strong id="settings-pairing-timer">10:00</strong>.
+                </p>
+                <span id="settings-pairing-endpoint" class="pairing-endpoint-text">
+                  Endpoint LAN: http://127.0.0.1:43211
+                </span>
+              </div>
+              <button id="btn-dismiss-settings-pairing" class="btn-ghost btn-sm" style="align-self: flex-start;">
+                Cerrar Código
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCIÓN 3: DISPOSITIVOS VINCULADOS Y EMPLEADOS -->
+        <div class="settings-section">
+          <div class="section-header-split">
             <div>
-              <h2 class="section-heading">Dispositivos Móviles y Sincronización LAN</h2>
-              <p class="section-subheading">Control de terminales Skyventory Mobile, emparejamiento seguro y auditoría de operaciones offline.</p>
-            </div>
-            <div style="display: flex; gap: 10px; align-items: center;">
-              <span id="lan-server-badge" class="badge-money" style="background: rgba(34, 197, 94, 0.15); color: var(--color-success); font-size: 11px; padding: 6px 12px;">
-                Servidor LAN: 127.0.0.1:43211
-              </span>
-              <button id="btn-generate-pairing-code" class="btn-primary" style="padding: 6px 14px; font-size: 12px;">
-                + Vincular Dispositivo
-              </button>
+              <h3 class="settings-section-title">
+                <span class="section-title-icon">📱</span>
+                <span>Terminales y Empleados Vinculados</span>
+              </h3>
+              <p class="settings-section-desc">Identidad de cada empleado, código único institucional y control de acceso a terminales.</p>
             </div>
           </div>
 
-          <!-- Código Activo de Vinculación y Código QR -->
-          <div id="active-pairing-card" class="analytics-report-card" style="display: none; margin-bottom: 20px; border: 1px solid var(--accent-primary);">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 20px;">
-              <div style="display: flex; gap: 20px; align-items: center;">
-                <div id="pairing-qr-container" style="background: #ffffff; padding: 10px; border-radius: 8px; width: 140px; height: 140px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
-                  <!-- SVG del QR generado dinámicamente -->
-                </div>
-                <div>
-                  <span class="badge-pill" style="margin-bottom: 6px;">VINCULACIÓN INMEDIATA (ESCANEA EL QR O INGRESA EL CÓDIGO)</span>
-                  <h2 id="pairing-code-display" style="font-family: var(--font-mono); letter-spacing: 2px; color: var(--accent-primary); font-size: 22px; margin: 8px 0;">
-                    XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
-                  </h2>
-                  <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">
-                    Escanea este QR desde Skyventory Mobile o introduce el código. Expira en <strong id="pairing-code-timer">10:00</strong>.
-                  </p>
-                  <p id="pairing-endpoint-info" style="font-size: 11px; color: var(--color-success); font-family: var(--font-mono);">
-                    Endpoint LAN: http://127.0.0.1:43211
-                  </p>
-                </div>
-              </div>
-              <button id="btn-dismiss-pairing-code" class="btn-ghost" style="font-size: 11px;">Cerrar</button>
-            </div>
-          </div>
-
-          <!-- Cruce de Datos de Ventas Móviles (LAN) -->
-          <div style="margin-top: 20px; margin-bottom: 24px; padding: 16px; background: rgba(15, 23, 42, 0.4); border-radius: 12px; border: 1px solid var(--border-color);">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-              <div>
-                <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0;">Cruce de Datos: Ventas Registradas por LAN</h3>
-                <p style="font-size: 12px; color: var(--text-secondary); margin: 2px 0 0 0;">Consolidado de ventas enviadas desde terminales móviles y asociadas a cada empleado.</p>
-              </div>
-              <button id="btn-refresh-sales-cross" class="btn-ghost" style="font-size: 11px; padding: 4px 10px;">
-                ↻ Actualizar Cruce
-              </button>
-            </div>
-
-            <!-- KPIs de Ventas -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px;">
-              <div class="kpi-mini-card" style="background: var(--surface-elevated); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color);">
-                <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase;">Total Facturado Móvil</span>
-                <h4 id="kpi-sales-amount" style="font-size: 20px; color: var(--color-success); margin: 4px 0 0 0; font-family: var(--font-mono);">$0.00</h4>
-              </div>
-              <div class="kpi-mini-card" style="background: var(--surface-elevated); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color);">
-                <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase;">Ventas Sincronizadas</span>
-                <h4 id="kpi-sales-count" style="font-size: 20px; color: var(--accent-primary); margin: 4px 0 0 0; font-family: var(--font-mono);">0</h4>
-              </div>
-              <div class="kpi-mini-card" style="background: var(--surface-elevated); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color);">
-                <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase;">Vendedores Activos</span>
-                <h4 id="kpi-sales-employees" style="font-size: 20px; color: var(--text-primary); margin: 4px 0 0 0; font-family: var(--font-mono);">0</h4>
-              </div>
-            </div>
-
-            <!-- Tabla de Cruce por Empleado -->
-            <h4 style="font-size: 13px; color: var(--text-primary); margin-bottom: 8px;">Rendimiento y Cruce por Empleado</h4>
+          <div class="table-scroll-wrapper" style="margin-top: 10px;">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Empleado</th>
-                  <th>Código Único</th>
                   <th>Terminal ID</th>
-                  <th>Ventas</th>
-                  <th>Total Facturado</th>
-                  <th>Última Venta</th>
-                </tr>
-              </thead>
-              <tbody id="sales-cross-table-body">
-                <tr>
-                  <td colspan="6" style="text-align: center; color: var(--text-tertiary); padding: 16px;">
-                    Aún no se han recibido ventas sincronizadas desde el móvil.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Tabla de Dispositivos Registrados -->
-          <div style="margin-top: 10px;">
-            <h3 style="font-size: 14px; margin-bottom: 12px; color: var(--text-primary);">Terminales Vinculadas</h3>
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Device ID</th>
                   <th>Empleado Asignado</th>
                   <th>Código Único</th>
                   <th>Estado</th>
@@ -324,111 +649,123 @@
                   <th>Acciones</th>
                 </tr>
               </thead>
-              <tbody id="devices-table-body">
+              <tbody id="settings-devices-table-body">
                 <tr>
-                  <td colspan="6" style="text-align: center; color: var(--text-tertiary); padding: 20px;">
+                  <td colspan="6" style="text-align: center; color: var(--text-tertiary); padding: 18px;">
                     No hay dispositivos móviles vinculados todavía.
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
-
-          <!-- Registro de Auditoría de Operaciones Recientes -->
-          <div style="margin-top: 26px;">
-            <h3 style="font-size: 14px; margin-bottom: 12px; color: var(--text-primary);">Registro de Auditoría de Sincronización</h3>
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Op ID</th>
-                  <th>Dispositivo</th>
-                  <th>Empleado</th>
-                  <th>Tipo</th>
-                  <th>Producto</th>
-                  <th>Cantidad</th>
-                  <th>Resultado</th>
-                  <th>Fecha/Hora Servidor</th>
-                </tr>
-              </thead>
-              <tbody id="operations-log-body">
-                <tr>
-                  <td colspan="8" style="text-align: center; color: var(--text-tertiary); padding: 20px;">
-                    Sin operaciones sincronizadas registradas.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
         </div>
-      </section>
 
-      <!-- VISTA 4: MÓDULO DE IA (EN PREPARACIÓN / FASE 4) -->
-      <section id="view-ai" class="view-panel">
-        <div class="data-surface-card pad-lg">
-          <div class="future-ai-box">
-            <div class="future-ai-header">
-              <div class="badge-pill" id="ai-active-tier-badge">EDICIÓN SELECCIONADA: ESTÁNDAR (1K NEURONAS)</div>
-              <h2 class="section-heading">Módulo de Inteligencia Artificial Local</h2>
-              <p class="section-subheading">Este espacio integrará el subsistema en Python con modelos neuronales compactos (1k, 4k, 8k, 16k) que se comunicarán con Node.js de forma local y privada.</p>
-            </div>
-
-            <div class="future-ai-roadmap">
-              <div class="roadmap-step completed">
-                <span class="step-num">✓</span>
-                <div class="step-body">
-                  <h4>Fase 1: Entorno de Escritorio Seguro</h4>
-                  <p>Aislamiento de procesos y sandbox activos.</p>
-                </div>
-              </div>
-              <div class="roadmap-step completed">
-                <span class="step-num">✓</span>
-                <div class="step-body">
-                  <h4>Fase 2: Motor de Módulos y SQLite</h4>
-                  <p>Esquema dinámico y tablas relacionales.</p>
-                </div>
-              </div>
-              <div class="roadmap-step completed">
-                <span class="step-num">✓</span>
-                <div class="step-body">
-                  <h4>Fase 3: Feature Engineering y Estadísticas</h4>
-                  <p>Normalización Min-Max para matrices de entrenamiento.</p>
-                </div>
-              </div>
-              <div class="roadmap-step next">
-                <span class="step-num">4</span>
-                <div class="step-body">
-                  <h4>Fase 4: Motor Neuronal en Python (Siguiente)</h4>
-                  <p>Subproceso local, evaluación de precisión y benchmark de consumo.</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="future-ai-notice">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="16" x2="12" y2="12"></line>
-                <line x1="12" y1="8" x2="12.01" y2="8"></line>
-              </svg>
-              <span>El motor neuronal aún no está compilado. En la Fase 4 programaremos los scripts en Python dentro de <code>ai/</code> para realizar inferencia real y medible.</span>
-            </div>
+        <!-- SECCIÓN 4: RESPALDO Y RESTAURACIÓN JSON (v2.3.0) -->
+        <div class="settings-section">
+          <h3 class="settings-section-title">
+            <span class="section-title-icon">💾</span>
+            <span>Respaldo y Restauración (JSON)</span>
+          </h3>
+          <p class="settings-section-desc">Exporta o restaura una copia completa de configuraciones, módulos, productos, empleados, ventas y movimientos.</p>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px;">
+            <button type="button" id="btn-export-backup-json" class="btn-primary">
+              📤 Exportar copia de seguridad (.json)
+            </button>
+            <button type="button" id="btn-import-backup-json" class="btn-ghost" style="border: 1px solid var(--border-color);">
+              📥 Importar / Restaurar (.json)
+            </button>
           </div>
+          <div id="backup-status-msg" style="margin-top: 10px; font-size: 12px; color: var(--text-secondary); display: none;"></div>
         </div>
-      </section>
 
-    </main>
+      </div>
+
+      <div class="modal-card-footer">
+        <button type="button" class="btn-primary" id="btn-done-settings">Listo</button>
+      </div>
+    </div>
   </div>
 
-  <!-- MODAL: CREAR MÓDULO NUEVO -->
+  <!-- MODAL: GENERADOR DE ETIQUETA QR IMPRIMIBLE (ISO/IEC 18004 Nivel M / Q) -->
+  <div id="modal-qr-label" class="modal-overlay">
+    <div class="modal-card modal-qr-card">
+      <div class="modal-card-header">
+        <div class="header-icon-title">
+          <span class="settings-header-icon">🏷️</span>
+          <div>
+            <h2 class="modal-card-title" id="qr-modal-title">Etiqueta de Producto QR</h2>
+            <p class="modal-card-subtitle">ISO/IEC 18004 Vectorial en SVG de alto contraste para lectores ópticos y móviles.</p>
+          </div>
+        </div>
+        <button class="modal-close-btn" id="btn-close-modal-qr">&times;</button>
+      </div>
+
+      <div class="modal-card-body">
+        <!-- Selector de Tamaño / Formato -->
+        <div class="label-size-selector">
+          <span class="label-selector-heading">Formato de Impresión:</span>
+          <div class="size-pills">
+            <button type="button" class="size-pill" data-size="jewelry">
+              <strong>Joyería 30x20mm</strong>
+              <small>Nivel Q (Alta redundancia)</small>
+            </button>
+            <button type="button" class="size-pill active" data-size="standard">
+              <strong>Estándar 50x30mm</strong>
+              <small>Nivel M (Balance óptimo)</small>
+            </button>
+            <button type="button" class="size-pill" data-size="sheet">
+              <strong>Hoja Carta / A4</strong>
+              <small>Múltiples etiquetas</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Área de Previsualización e Impresión (Fondo blanco de alto contraste) -->
+        <div class="qr-preview-container">
+          <div id="qr-label-printable-area" class="qr-label-printable-area size-standard">
+            <!-- Renderizado dinámico de la etiqueta individual o cuadrícula de lote -->
+          </div>
+        </div>
+
+        <div class="qr-payload-info">
+          <span class="payload-tag">PAYLOAD JSON COMPACTO:</span>
+          <code id="qr-raw-payload-preview">{"v":1,"t":"item"...}</code>
+        </div>
+      </div>
+
+      <div class="modal-card-footer">
+        <button type="button" class="btn-ghost" id="btn-cancel-modal-qr">Cerrar</button>
+        <button type="button" class="btn-subtle" id="btn-download-qr-png">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Descargar PNG</span>
+        </button>
+        <button type="button" class="btn-primary" id="btn-print-qr-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span>Imprimir Etiqueta</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CREAR MÓDULO NUEVO CON CATÁLOGO MULTI-NEGOCIO AMPLIADO -->
   <div id="modal-create-module" class="modal-overlay">
     <div class="modal-card modal-card-wide">
       <div class="modal-card-header">
-        <h2 class="modal-card-title">Diseñar Nuevo Módulo</h2>
+        <h2 class="modal-card-title">Diseñar Nuevo Módulo de Inventario</h2>
         <button class="modal-close-btn" id="btn-close-modal-module">&times;</button>
       </div>
       <div class="modal-card-body">
         <div class="form-field">
           <label for="input-mod-name">Nombre del Módulo *</label>
-          <input type="text" id="input-mod-name" placeholder="Ej. Inventario de Joyería, Ventas, Clientes..." required>
+          <input type="text" id="input-mod-name" placeholder="Ej. Inventario de Joyería, Almacén Central, Ropa..." required>
         </div>
         <div class="form-grid-2">
           <div class="form-field">
@@ -436,14 +773,87 @@
             <input type="text" id="input-mod-desc" placeholder="Objetivo de este módulo de gestión">
           </div>
           <div class="form-field width-compact">
-            <label for="select-mod-icon">Ícono Representativo</label>
+            <label for="select-mod-icon">Ícono y Rubro</label>
             <select id="select-mod-icon" class="custom-select">
-              <option value="box">📦 General / Stock</option>
-              <option value="gem">💎 Joyas / Metales</option>
-              <option value="dumbbell">🏋️ Gimnasio / Socios</option>
-              <option value="cart">🛒 Ventas / Facturación</option>
-              <option value="users">👥 Clientes</option>
-              <option value="truck">🚚 Proveedores</option>
+              <optgroup label="Agropecuario, Ganadería y Campo">
+                <option value="🌾">🌾 Granos / Cereales / Cosecha</option>
+                <option value="🐄">🐄 Ganadería / Bovinos / Carne</option>
+                <option value="🌽">🌽 Agricultura / Cultivos / Maíz</option>
+                <option value="🚜">🚜 Maquinaria Agrícola / Tractor</option>
+                <option value="🐎">🐎 Equinos / Establos / Criadero</option>
+                <option value="🌱">🌱 Insumos / Semillas / Vivero</option>
+                <option value="🥩">🥩 Carnicería / Cortes / Frigorífico</option>
+                <option value="🐓">🐓 Avicultura / Granja / Aves</option>
+              </optgroup>
+              <optgroup label="Joyería y Lujo">
+                <option value="💎" selected>💎 Joyas / Diamantes</option>
+                <option value="💍">💍 Anillos / Compromiso</option>
+                <option value="👑">👑 Coronas / Alta Gama</option>
+                <option value="⌚">⌚ Relojería de Precisión</option>
+                <option value="✨">✨ Orfebrería / Platería</option>
+              </optgroup>
+              <optgroup label="Tecnología y Electrónica">
+                <option value="📱">📱 Celulares / Móviles</option>
+                <option value="💻">💻 Computadoras / Laptops</option>
+                <option value="🎧">🎧 Audio / Auriculares</option>
+                <option value="🎮">🎮 Gaming / Consolas</option>
+                <option value="🔌">🔌 Cables / Periféricos</option>
+                <option value="🖥️">🖥️ Monitores / Servidores</option>
+                <option value="📷">📷 Cámaras / Óptica Digital</option>
+              </optgroup>
+              <optgroup label="Ropa, Calzado y Moda">
+                <option value="👕">👕 Ropa / Camisetas</option>
+                <option value="👟">👟 Calzado / Zapatillas</option>
+                <option value="👗">👗 Moda / Vestidos</option>
+                <option value="👜">👜 Bolsos / Accesorios</option>
+                <option value="🧢">🧢 Gorras / Sombreros</option>
+                <option value="👠">👠 Calzado Elegante / Tacones</option>
+                <option value="🎒">🎒 Mochilas / Marroquinería</option>
+              </optgroup>
+              <optgroup label="Alimentos y Bebidas">
+                <option value="🍔">🍔 Comida / Restaurante</option>
+                <option value="☕">☕ Cafetería / Barista</option>
+                <option value="🍰">🍰 Pastelería / Postres</option>
+                <option value="🍕">🍕 Pizzería</option>
+                <option value="🥤">🥤 Bebidas / Refrescos</option>
+                <option value="🥐">🥐 Panadería / Bollería</option>
+                <option value="🥖">🥖 Panes Artesanales</option>
+                <option value="🍷">🍷 Vinos / Licores</option>
+              </optgroup>
+              <optgroup label="Ferretería y Construcción">
+                <option value="🛠️">🛠️ Herramientas Varias</option>
+                <option value="🔧">🔧 Llaves / Plomería</option>
+                <option value="⚙️">⚙️ Mecánica / Engranajes</option>
+                <option value="🪛">🪛 Destornilladores</option>
+                <option value="🏗️">🏗️ Construcción / Obras</option>
+                <option value="🪚">🪚 Carpintería / Sierras</option>
+                <option value="🧱">🧱 Materiales / Ladrillos</option>
+              </optgroup>
+              <optgroup label="Salud, Farmacia y Cuidado">
+                <option value="💊">💊 Medicamentos / Farmacia</option>
+                <option value="🩺">🩺 Equipos Médicos</option>
+                <option value="🧴">🧴 Dermocuidado / Higiene</option>
+                <option value="🧪">🧪 Laboratorio / Reactivos</option>
+                <option value="🩹">🩹 Primeros Auxilios</option>
+                <option value="👓">👓 Óptica / Lentes</option>
+              </optgroup>
+              <optgroup label="Papelería y Libros">
+                <option value="📚">📚 Libros / Librería</option>
+                <option value="✏️">✏️ Lápices / Papelería</option>
+                <option value="📦">📦 Envíos / Paquetería</option>
+                <option value="🖨️">🖨️ Impresión / Tóner</option>
+                <option value="📐">📐 Arquitectura / Diseño</option>
+                <option value="🖊️">🖊️ Bolígrafos / Oficina</option>
+                <option value="🎨">🎨 Bellas Artes / Pintura</option>
+              </optgroup>
+              <optgroup label="Automotriz y Transporte">
+                <option value="🚗">🚗 Vehículos / Autos</option>
+                <option value="🛞">🛞 Neumáticos / Llantas</option>
+                <option value="🔋">🔋 Baterías / Eléctrico</option>
+                <option value="🛢️">🛢️ Aceites / Lubricantes</option>
+                <option value="🏍️">🏍️ Motos / Repuestos</option>
+                <option value="🛵">🛵 Scooters / Reparto</option>
+              </optgroup>
             </select>
           </div>
         </div>
@@ -488,8 +898,68 @@
     </div>
   </div>
 
+  <!-- MODAL: ESCÁNER / LECTOR QR MULTIFUNCIÓN (VENTA, CONSULTA, CAMBIO DE ZONA) -->
+  <div id="modal-multifunction-scanner" class="modal-overlay">
+    <div class="modal-card pad-lg" style="max-width: 520px;">
+      <div class="modal-card-header">
+        <div>
+          <h2 class="modal-card-title">Lector &amp; Escáner QR Multifunción</h2>
+          <p class="modal-card-subtitle">Soporte directo para lectores ópticos láser/HID o pegado de payload estructurado.</p>
+        </div>
+        <button id="btn-close-modal-scanner" class="modal-close-btn">&times;</button>
+      </div>
+
+      <div class="modal-card-body">
+        <!-- Selector de Modo de Operación -->
+        <div class="scanner-modes-bar" style="display: flex; gap: 8px; margin-bottom: 16px;">
+          <button type="button" class="scanner-mode-tab active" data-mode="sale" id="scan-tab-sale" style="flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--accent-primary); background: var(--accent-soft); color: var(--accent-primary); font-weight: 700; font-size: 11px; cursor: pointer;">
+            🛒 Modo Venta
+          </button>
+          <button type="button" class="scanner-mode-tab" data-mode="consult" id="scan-tab-consult" style="flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border-medium); background: var(--bg-surface); color: var(--text-secondary); font-size: 11px; cursor: pointer;">
+            🔍 Consulta / Stock
+          </button>
+          <button type="button" class="scanner-mode-tab" data-mode="zone" id="scan-tab-zone" style="flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border-medium); background: var(--bg-surface); color: var(--text-secondary); font-size: 11px; cursor: pointer;">
+            📍 Cambio de Zona
+          </button>
+        </div>
+
+        <div class="form-field">
+          <label for="input-scanner-code">Código / Payload QR Escaneado:</label>
+          <input type="text" id="input-scanner-code" placeholder="Apunta el lector láser o pega el código/payload..." autofocus style="font-family: var(--font-mono); font-size: 12px; font-weight: 600;">
+        </div>
+
+        <!-- Zona destino (visible sólo en modo cambio de zona) -->
+        <div id="scanner-zone-picker-box" style="display: none; margin-top: 12px;">
+          <label for="select-scanner-target-zone" style="font-size: 11px; font-weight: 700; color: var(--text-secondary);">ZONA DESTINO:</label>
+          <select id="select-scanner-target-zone" class="custom-select" style="margin-top: 4px; width: 100%;">
+            <option value="Vitrina 1">Vitrina 1</option>
+            <option value="Vitrina 2">Vitrina 2</option>
+            <option value="Vitrina Central">Vitrina Central</option>
+            <option value="Bóveda A">Bóveda A</option>
+            <option value="Bóveda B">Bóveda B</option>
+            <option value="Bodega Principal">Bodega Principal</option>
+            <option value="Mostrador">Mostrador</option>
+            <option value="Pasillo A">Pasillo A</option>
+            <option value="Corral / Lote">Corral / Lote</option>
+            <option value="General">General</option>
+          </select>
+        </div>
+
+        <!-- Panel de resultado / previsualización del producto escaneado -->
+        <div id="scanner-result-box" style="margin-top: 14px; padding: 12px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); display: none;">
+          <div id="scanner-result-content"></div>
+        </div>
+      </div>
+
+      <div class="modal-card-footer" style="margin-top: 16px; display: flex; justify-content: flex-end; gap: 10px;">
+        <button id="btn-cancel-modal-scanner" class="btn-ghost">Cerrar</button>
+        <button id="btn-execute-scanner-action" class="btn-primary">Ejecutar Acción</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: CREDENCIAL Y QR DE EMPLEADO -->
-  <div id="modal-employee-badge" class="modal-backdrop" style="display: none;">
+  <div id="modal-employee-badge" class="modal-overlay" style="display: none;">
     <div class="modal-card" style="max-width: 440px; text-align: center;">
       <div class="modal-card-header">
         <h2 class="modal-card-title">Credencial de Empleado</h2>
@@ -506,14 +976,14 @@
         </h3>
         <div style="display: flex; justify-content: center; gap: 8px; margin-bottom: 12px;">
           <span id="badge-employee-code" class="badge-pill" style="font-size: 13px; font-family: var(--font-mono); color: var(--accent-primary); border-color: var(--accent-primary);">
-            XX-00000
+            OA-00000
           </span>
           <span id="badge-device-id" class="badge-pill" style="font-size: 13px; font-family: var(--font-mono); color: var(--text-secondary);">
             SV-XXXXXXXX
           </span>
         </div>
         <p style="font-size: 12px; color: var(--text-secondary); margin: 0;">
-          Este código QR es el identificador permanente asignado a este empleado y terminal para sincronización y auditoría en Skyventory.
+          Código de identificación institucional asignado a este empleado y terminal para trazabilidad y auditoría.
         </p>
       </div>
       <div class="modal-card-footer" style="justify-content: center;">

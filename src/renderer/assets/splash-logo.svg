@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#171D26" />
+      <stop offset="100%" stop-color="#0B0E13" />
+    </linearGradient>
+
+    
+    <linearGradient id="silverCyanGrad" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC" />
+      <stop offset="35%" stop-color="#E2E8F0" />
+      <stop offset="52%" stop-color="#BAE6FD" />
+      <stop offset="70%" stop-color="#94A3B8" />
+      <stop offset="100%" stop-color="#CBD5E1" />
+    </linearGradient>
+
+    
+    <linearGradient id="innerFacetGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#475569" />
+      <stop offset="50%" stop-color="#94A3B8" />
+      <stop offset="85%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#E2E8F0" />
+    </linearGradient>
+
+    
+    <linearGradient id="dragonSolidGrad" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="45%" stop-color="#E2E8F0" />
+      <stop offset="75%" stop-color="#7DD3FC" />
+      <stop offset="100%" stop-color="#94A3B8" />
+    </linearGradient>
+
+    
+    <linearGradient id="textMetallic" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="55%" stop-color="#F1F5F9" />
+      <stop offset="100%" stop-color="#94A3B8" />
+    </linearGradient>
+
+    
+    <linearGradient id="cyanAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.1" />
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.1" />
+    </linearGradient>
+  </defs>
+
+  
+  <rect width="512" height="512" rx="116" fill="#11151C" />
+  <rect x="2" y="2" width="508" height="508" rx="114" fill="url(#bgGrad)" stroke="#1E293B" stroke-width="2" />
+
+  
+  <g id="skyventory-emblem">
+    
+    
+    <g id="top-diamond" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      
+      <path d="M 118 228 L 256 46 L 394 228" stroke="url(#silverCyanGrad)" stroke-width="11" />
+      
+      <path d="M 148 228 L 256 84 L 364 228" stroke="url(#innerFacetGrad)" stroke-width="4.5" />
+      
+      
+      <path d="M 118 228 L 194 228 L 214 202" stroke="url(#silverCyanGrad)" stroke-width="6.5" />
+      <path d="M 394 228 L 318 228 L 298 202" stroke="url(#silverCyanGrad)" stroke-width="6.5" />
+
+      
+      <path d="M 174 214 L 204 174" stroke="#38BDF8" stroke-width="2.5" opacity="0.85" />
+      <path d="M 338 214 L 308 174" stroke="#38BDF8" stroke-width="2.5" opacity="0.85" />
+    </g>
+
+    
+    <g id="geometric-dragon">
+      
+      <path d="M 256 104
+               L 284 96
+               L 271 112
+               L 292 110
+               L 272 124
+               C 288 136, 286 156, 264 168
+               C 246 178, 244 194, 264 208
+               L 276 228
+               L 246 228
+               C 228 210, 228 184, 248 168
+               C 264 155, 264 142, 248 134
+               L 234 140
+               L 222 132
+               L 238 118
+               L 228 112
+               Z" fill="url(#dragonSolidGrad)" />
+
+      
+      <polygon points="274,132 287,136 277,145" fill="#38BDF8" />
+      <polygon points="273,149 285,154 271,161" fill="#BAE6FD" />
+
+      
+      <polygon points="241,123 250,121 247,127" fill="#11151C" />
+    </g>
+
+    
+    <line x1="96" y1="238" x2="416" y2="238" stroke="url(#cyanAccent)" stroke-width="1.5" />
+    <line x1="96" y1="304" x2="416" y2="304" stroke="url(#cyanAccent)" stroke-width="1.5" />
+
+    
+    <g id="bottom-diamond" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      
+      <path d="M 134 314 L 256 472 L 378 314" stroke="url(#silverCyanGrad)" stroke-width="11" />
+      
+      <path d="M 164 314 L 256 434 L 348 314" stroke="url(#innerFacetGrad)" stroke-width="4.5" />
+
+      
+      <path d="M 134 314 L 208 314" stroke="url(#silverCyanGrad)" stroke-width="6.5" />
+      <path d="M 378 314 L 304 314" stroke="url(#silverCyanGrad)" stroke-width="6.5" />
+
+      
+      <path d="M 188 328 L 222 372" stroke="#38BDF8" stroke-width="2.5" opacity="0.85" />
+      <path d="M 324 328 L 290 372" stroke="#38BDF8" stroke-width="2.5" opacity="0.85" />
+    </g>
+
+    
+    <g id="dragon-tail">
+      
+      <path d="M 248 314
+               L 272 314
+               C 282 332, 276 350, 258 362
+               C 242 372, 242 386, 256 398
+               L 266 408
+               L 256 426
+               L 246 408
+               L 254 398
+               C 234 384, 234 366, 250 354
+               C 264 344, 266 328, 248 314 Z" fill="url(#dragonSolidGrad)" />
+
+      
+      <polygon points="256,410 260,416 256,422 252,416" fill="#38BDF8" />
+    </g>
+  </g>
+
+  
+  <g id="skyventory-wordmark">
+    <text x="256" y="284" fill="url(#textMetallic)" font-family="&#39;Montserrat&#39;, &#39;Inter&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, sans-serif" font-size="42" font-weight="800" letter-spacing="6" text-anchor="middle">
+      SKYVENTORY
+    </text>
+  </g>
+</svg>

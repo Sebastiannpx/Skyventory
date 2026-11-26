@@ -108,7 +108,7 @@ class LanServer {
           if (payload && payload.cmd === 'DISCOVER_SKYVENTORY') {
             const response = Buffer.from(JSON.stringify({
               service: 'SKYVENTORY_DESKTOP',
-              version: '2.1.0',
+              version: '2.3.0',
               serverName: 'Skyventory Desktop Server',
               host: this.getLocalIpAddress(),
               port: this.port
@@ -156,7 +156,7 @@ class LanServer {
         return this._sendJson(res, 200, {
           status: 'ONLINE',
           app: 'Skyventory Desktop',
-          version: '2.1.0',
+          version: '2.3.0',
           serverTime: new Date().toISOString()
         });
       }
@@ -204,6 +204,12 @@ class LanServer {
         const body = await this._readJsonBody(req);
         const operations = Array.isArray(body) ? body : (body.operations || []);
         const results = this.syncService.processOperationsBatch(device, operations);
+
+        if (typeof this.onSyncCallback === 'function') {
+          try {
+            this.onSyncCallback({ device, results });
+          } catch (_) {}
+        }
 
         return this._sendJson(res, 200, {
           success: true,

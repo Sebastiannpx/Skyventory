@@ -1,6 +1,6 @@
 {
   "name": "project-core",
-  "version": "2.1.0",
+  "version": "2.3.0",
   "description": "Plataforma de escritorio modular, local-first y configurable de Nava Lab",
   "main": "src/main/index.js",
   "scripts": {
@@ -24,9 +24,11 @@
     },
     "files": [
       "src/**/*",
+      "assets/**/*",
       "package.json"
     ],
     "win": {
+      "icon": "assets/icon.ico",
       "target": [
         "nsis",
         "portable"

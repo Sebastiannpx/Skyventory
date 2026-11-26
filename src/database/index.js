@@ -143,6 +143,33 @@ const MIGRATIONS = [
         db.exec('ALTER TABLE _devices ADD COLUMN employee_code TEXT;');
       } catch (_) {}
     }
+  },
+  {
+    version: 4,
+    name: 'movements_kardex_v2_2_2',
+    up: (db) => {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS movements (
+          id TEXT PRIMARY KEY,
+          product_id TEXT,
+          product_name TEXT,
+          movement_type TEXT NOT NULL,
+          quantity REAL DEFAULT 0,
+          from_zone TEXT,
+          to_zone TEXT,
+          employee_name TEXT,
+          employee_code TEXT,
+          terminal_id TEXT,
+          notes TEXT,
+          created_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_movements_type ON movements (movement_type);
+        CREATE INDEX IF NOT EXISTS idx_movements_created ON movements (created_at);
+        CREATE INDEX IF NOT EXISTS idx_movements_product ON movements (product_id);
+        CREATE INDEX IF NOT EXISTS idx_movements_employee ON movements (employee_name);
+        CREATE INDEX IF NOT EXISTS idx_movements_terminal ON movements (terminal_id);
+      `);
+    }
   }
 ];
 
