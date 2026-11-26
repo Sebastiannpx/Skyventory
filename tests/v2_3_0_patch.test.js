@@ -46,7 +46,7 @@ describe('v2.3.0 — Versionado global y letrero SKV v2.3.0 en ambas apps', () =
 describe('Punto 1 y 2 — Escáner en Ventas y Registro de Productos desde Móvil', () => {
   test('new_sale_screen.dart integra escáner QR y carrito multi-ítem', () => {
     const sale = readFile('mobile/lib/screens/new_sale_screen.dart');
-    assert.ok(sale.includes('ScannerService.parseQrPayload'));
+    assert.ok(sale.includes('ScannerService.instance.parsePayload'));
     assert.ok(sale.includes('_addToCart'));
     assert.ok(sale.includes('_SaleCartItem'));
   });

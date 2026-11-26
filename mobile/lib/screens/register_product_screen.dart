@@ -62,7 +62,7 @@ class _RegisterProductScreenState extends State<RegisterProductScreen> {
     final raw = await _showScanDialog();
     if (raw == null || raw.isEmpty) return;
 
-    final parsed = ScannerService.parseQrPayload(raw);
+    final parsed = ScannerService.instance.parsePayload(raw);
     if (parsed == null) return;
 
     setState(() {

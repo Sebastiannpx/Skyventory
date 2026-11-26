@@ -84,7 +84,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
       final raw = await _showManualScanDialog();
       if (raw == null || raw.isEmpty) return;
 
-      final parsed = ScannerService.parseQrPayload(raw);
+      final parsed = ScannerService.instance.parsePayload(raw);
       if (parsed == null) return;
 
       _addToCart(

@@ -43,5 +43,5 @@ jobs:
       - name: Subir APK como artefacto descargable
         uses: actions/upload-artifact@v4
         with:
-          name: skyventory-mobile-release-apk
+          name: skyventory-mobile-v2.3.0-release-apk
           path: mobile/build/app/outputs/flutter-apk/app-release.apk
