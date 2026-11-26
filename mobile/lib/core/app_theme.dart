@@ -16,6 +16,8 @@ class AppTheme {
   static const Color statusOffline = Color(0xFFEAB308); // Ámbar / Advertencia suave
   static const Color statusOnline = Color(0xFF22C55E);  // Verde esmeralda
   static const Color danger = Color(0xFFEF4444);
+  static const Color success = Color(0xFF27C93F);
+  static const Color warning = Color(0xFFFFBD2E);
 
   static ThemeData get darkTheme {
     return ThemeData(
