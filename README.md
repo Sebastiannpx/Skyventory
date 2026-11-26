@@ -2,7 +2,7 @@ Skyventory
 
 Ecosistema de gestión operativa, inventarios y trazabilidad Local-First, multi-sector y sincronizado en red local (Desktop + Android).
 
-Desarrollado por Nava Lab — Versión actual: v2.3.0
+Desarrollado por Navas — Versión actual: v2.3.0
 
 1. Visión y Principios
 
