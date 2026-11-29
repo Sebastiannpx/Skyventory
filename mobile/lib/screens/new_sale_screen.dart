@@ -297,7 +297,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
       if (mounted) {
         setState(() => _isSaving = false);
 
-        final totalStr = useCart ? _cartTotal.toStringAsFixed(2) : (double.tryParse(_priceController.text.replaceAll(',', '.') ?? '0') ?? 0.0 * _quantity).toStringAsFixed(2);
+        final totalStr = useCart ? _cartTotal.toStringAsFixed(2) : ((double.tryParse(_priceController.text.replaceAll(',', '.')) ?? 0.0) * _quantity).toStringAsFixed(2);
 
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           backgroundColor: AppTheme.surfaceElevated,

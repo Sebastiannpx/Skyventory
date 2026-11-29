@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../core/app_theme.dart';
 import '../models/device_identity.dart';
 import '../models/pending_operation.dart';
@@ -10,7 +9,6 @@ import 'new_sale_screen.dart';
 import 'profile_screen.dart';
 import 'register_product_screen.dart';
 import 'stock_movement_screen.dart';
-import 'multifunction_scanner_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});

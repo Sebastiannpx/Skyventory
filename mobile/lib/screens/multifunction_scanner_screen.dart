@@ -35,7 +35,6 @@ class _MultifunctionScannerScreenState extends State<MultifunctionScannerScreen>
   );
 
   bool _isProcessing = false;
-  ParsedProductQr? _lastScannedProduct;
   DeviceIdentity? _identity;
 
   static const List<String> availableZones = [
@@ -109,7 +108,6 @@ class _MultifunctionScannerScreenState extends State<MultifunctionScannerScreen>
 
     setState(() {
       _isProcessing = true;
-      _lastScannedProduct = parsed;
     });
 
     switch (_currentMode) {
