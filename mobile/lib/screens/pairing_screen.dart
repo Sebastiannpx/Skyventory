@@ -56,7 +56,7 @@ class _QrScannerScreenState extends State<QrScannerScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (!_controller.value.hasCameraPermission) return;
+    if (!_controller.value.isInitialized) return;
     switch (state) {
       case AppLifecycleState.resumed:
         _controller.start();

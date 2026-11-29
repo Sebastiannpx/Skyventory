@@ -61,7 +61,7 @@ class _MultifunctionScannerScreenState extends State<MultifunctionScannerScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (!_scannerController.value.hasCameraPermission) return;
+    if (!_scannerController.value.isInitialized) return;
     switch (state) {
       case AppLifecycleState.resumed:
         _scannerController.start();
