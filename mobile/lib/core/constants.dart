@@ -1,7 +1,7 @@
 class AppConstants {
   static const String appName = 'SKYVENTORY';
   static const String appSubtitle = 'Gestión de inventario desde tu dispositivo';
-  static const String appVersion = '2.3.0';
+  static const String appVersion = '2.3.1';
 
   // Código de vinculación: 24 caracteres alfanuméricos agrupados de 4 en 4
   // Ej: ABCD-EFGH-1234-5678-9012-3456

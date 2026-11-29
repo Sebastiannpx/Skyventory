@@ -8,6 +8,7 @@ import '../core/constants.dart';
 import '../models/device_identity.dart';
 import '../services/identity_service.dart';
 import '../services/sync_service.dart';
+import '../services/theme_service.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -562,6 +563,75 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ],
                 ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // Sección: Apariencia (Modo Claro / Oscuro)
+              ValueListenableBuilder<ThemeMode>(
+                valueListenable: ThemeService.instance.themeModeNotifier,
+                builder: (context, currentTheme, _) {
+                  final isDark = Theme.of(context).brightness == Brightness.dark;
+                  final cardBg = isDark ? AppTheme.surfaceElevated : AppTheme.lightSurface;
+                  final borderCol = isDark ? AppTheme.border : AppTheme.lightBorder;
+                  final secondaryText = isDark ? AppTheme.textSecondary : AppTheme.lightTextSecondary;
+
+                  return Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16.0),
+                    decoration: BoxDecoration(
+                      color: cardBg,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: borderCol),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.brightness_6_rounded, color: AppTheme.primary, size: 18),
+                            const SizedBox(width: 8),
+                            Text(
+                              'APARIENCIA',
+                              style: TextStyle(
+                                color: secondaryText,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.0,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        SegmentedButton<ThemeMode>(
+                          segments: const [
+                            ButtonSegment<ThemeMode>(
+                              value: ThemeMode.light,
+                              label: Text('Claro'),
+                              icon: Icon(Icons.light_mode_rounded, size: 16),
+                            ),
+                            ButtonSegment<ThemeMode>(
+                              value: ThemeMode.dark,
+                              label: Text('Oscuro'),
+                              icon: Icon(Icons.dark_mode_rounded, size: 16),
+                            ),
+                            ButtonSegment<ThemeMode>(
+                              value: ThemeMode.system,
+                              label: Text('Sistema'),
+                              icon: Icon(Icons.settings_brightness_rounded, size: 16),
+                            ),
+                          ],
+                          selected: {currentTheme},
+                          onSelectionChanged: (Set<ThemeMode> selection) {
+                            if (selection.isNotEmpty) {
+                              ThemeService.instance.setThemeMode(selection.first);
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                  );
+                },
               ),
 
               const SizedBox(height: 20),

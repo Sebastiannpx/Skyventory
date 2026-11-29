@@ -6,12 +6,24 @@ on:
     paths:
       - 'mobile/**'
       - '.github/workflows/build_apk.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/build_apk.yml'
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     name: Build Android APK
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
 
     steps:
       - name: Clonar repositorio
@@ -30,18 +42,41 @@ jobs:
           channel: 'stable'
           cache: true
 
+      - name: Cachear dependencias de Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('mobile/android/**/*.gradle*', 'mobile/android/gradle/wrapper/gradle-wrapper.properties', 'mobile/pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Asegurar permisos de gradlew
+        run: chmod +x android/gradlew
+
       - name: Instalar dependencias Flutter
+        run: flutter pub get
+
+      - name: Análisis estático de código
+        run: flutter analyze --no-fatal-infos
+
+      - name: Ejecutar pruebas unitarias
+        run: flutter test
+
+      - name: Obtener versión de la app
+        id: version
         run: |
-          cd mobile
-          flutter pub get
+          VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d'+' -f1)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Compilar APK Release
-        run: |
-          cd mobile
-          flutter build apk --release
+        run: flutter build apk --release
 
       - name: Subir APK como artefacto descargable
         uses: actions/upload-artifact@v4
         with:
-          name: skyventory-mobile-v2.3.0-release-apk
+          name: skyventory-mobile-v${{ steps.version.outputs.version }}-release-apk
           path: mobile/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30

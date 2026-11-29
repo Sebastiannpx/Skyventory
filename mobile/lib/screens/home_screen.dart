@@ -105,11 +105,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('SKV v2.3.0'),
+        title: const Text('SKV v2.3.1'),
         centerTitle: false,
         actions: [
-          _TrafficLightButtons(),
-          const SizedBox(width: 6),
           IconButton(
             icon: const Icon(Icons.account_circle_outlined, color: AppTheme.textPrimary),
             tooltip: 'Ver Perfil y QR',
@@ -416,92 +414,5 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-// ── BOTONES DE SEMÁFORO ANDROID (Punto 5) ────────────────────────────────────
-class _TrafficLightButtons extends StatefulWidget {
-  @override
-  State<_TrafficLightButtons> createState() => _TrafficLightButtonsState();
-}
 
-class _TrafficLightButtonsState extends State<_TrafficLightButtons> {
-  bool _isFullscreen = false;
-
-  void _minimize() {
-    SystemNavigator.pop(animated: true);
-  }
-
-  void _toggleFullscreen() {
-    setState(() => _isFullscreen = !_isFullscreen);
-    if (_isFullscreen) {
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-    } else {
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    }
-  }
-
-  void _exitApp() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.surfaceElevated,
-        title: const Row(children: [
-          Icon(Icons.logout_rounded, color: Color(0xFFFF5F56), size: 20),
-          SizedBox(width: 10),
-          Text('Cerrar sesión', style: TextStyle(color: AppTheme.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
-        ]),
-        content: const Text(
-          '¿Deseas cerrar la sesión actual y salir de Skyventory Mobile?',
-          style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancelar', style: TextStyle(color: AppTheme.textSecondary))),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFF5F56)),
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              SystemNavigator.pop(animated: false);
-            },
-            child: const Text('Salir', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        _Dot(color: const Color(0xFFFF5F56), onTap: _exitApp, tooltip: 'Cerrar sesión'),
-        const SizedBox(width: 6),
-        _Dot(color: const Color(0xFFFFBD2E), onTap: _minimize, tooltip: 'Minimizar'),
-        const SizedBox(width: 6),
-        _Dot(color: const Color(0xFF27C93F), onTap: _toggleFullscreen, tooltip: _isFullscreen ? 'Restaurar vista' : 'Pantalla completa'),
-      ]),
-    );
-  }
-}
-
-class _Dot extends StatelessWidget {
-  final Color color;
-  final VoidCallback onTap;
-  final String tooltip;
-  const _Dot({required this.color, required this.onTap, required this.tooltip});
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: 13, height: 13,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle, boxShadow: [
-            BoxShadow(color: color.withOpacity(0.4), blurRadius: 4, spreadRadius: 1),
-          ]),
-        ),
-      ),
-    );
-  }
-}
 
