@@ -69,9 +69,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 width: 72,
                 height: 72,
                 decoration: BoxDecoration(
-                  color: AppTheme.surfaceElevated,
+                  color: AppTheme.elevatedOf(context),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppTheme.border, width: 1.5),
+                  border: Border.all(color: AppTheme.borderOf(context), width: 1.5),
                 ),
                 child: const Center(
                   child: Icon(
@@ -84,11 +84,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               const SizedBox(height: 28),
 
               // Título
-              const Text(
+              Text(
                 'SKYVENTORY MOBILE',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: AppTheme.textPrimary,
+                  color: AppTheme.textPrimaryOf(context),
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1.6,
@@ -97,11 +97,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               const SizedBox(height: 12),
 
               // Subtítulo
-              const Text(
+              Text(
                 'Gestión de inventario desde tu dispositivo.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: AppTheme.textSecondary,
+                  color: AppTheme.textSecondaryOf(context),
                   fontSize: 15,
                   height: 1.4,
                 ),
@@ -117,10 +117,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               ),
 
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'Versión ${AppConstants.appVersion} • Offline-first • Sincronización LAN local',
                 style: TextStyle(
-                  color: AppTheme.textTertiary,
+                  color: AppTheme.textTertiaryOf(context),
                   fontSize: 11,
                 ),
               ),

@@ -9,6 +9,7 @@ import 'new_sale_screen.dart';
 import 'profile_screen.dart';
 import 'register_product_screen.dart';
 import 'stock_movement_screen.dart';
+import 'multifunction_scanner_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -45,7 +46,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        backgroundColor: AppTheme.surfaceElevated,
+        backgroundColor: AppTheme.elevatedOf(context),
         content: Row(
           children: [
             const Icon(Icons.info_outline, color: AppTheme.primary, size: 18),
@@ -53,7 +54,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Expanded(
               child: Text(
                 'Módulo "$actionName" activo (Modo local offline)',
-                style: const TextStyle(color: AppTheme.textPrimary, fontSize: 13),
+                style: TextStyle(color: AppTheme.textPrimaryOf(context), fontSize: 13),
               ),
             ),
           ],
@@ -107,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
         centerTitle: false,
         actions: [
           IconButton(
-            icon: const Icon(Icons.account_circle_outlined, color: AppTheme.textPrimary),
+            icon: Icon(Icons.account_circle_outlined, color: AppTheme.textPrimaryOf(context)),
             tooltip: 'Ver Perfil y QR',
             onPressed: () {
               Navigator.of(context)
@@ -131,7 +132,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               // Ficha de identidad permanente (tocable para ir a Perfil)
               Material(
-                color: AppTheme.surface,
+                color: AppTheme.surfaceOf(context),
                 borderRadius: BorderRadius.circular(12),
                 child: InkWell(
                   onTap: () {
@@ -145,7 +146,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     padding: const EdgeInsets.all(16.0),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppTheme.border),
+                      border: Border.all(color: AppTheme.borderOf(context)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -156,8 +157,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             Expanded(
                               child: Text(
                                 employeeName,
-                                style: const TextStyle(
-                                  color: AppTheme.textPrimary,
+                                style: TextStyle(
+                                  color: AppTheme.textPrimaryOf(context),
                                   fontSize: 18,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -169,14 +170,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: AppTheme.surfaceElevated,
+                                    color: AppTheme.elevatedOf(context),
                                     borderRadius: BorderRadius.circular(4),
-                                    border: Border.all(color: AppTheme.border),
+                                    border: Border.all(color: AppTheme.borderOf(context)),
                                   ),
-                                  child: const Text(
+                                  child: Text(
                                     'OPERADOR',
                                     style: TextStyle(
-                                      color: AppTheme.textTertiary,
+                                      color: AppTheme.textTertiaryOf(context),
                                       fontSize: 9,
                                       fontWeight: FontWeight.w700,
                                       letterSpacing: 0.8,
@@ -195,8 +196,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           children: [
                             Text(
                               'Dispositivo $deviceId',
-                              style: const TextStyle(
-                                color: AppTheme.textSecondary,
+                              style: TextStyle(
+                                color: AppTheme.textSecondaryOf(context),
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
                                 fontFamily: 'Courier',
@@ -231,7 +232,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       label: 'Escanear producto',
                       icon: Icons.qr_code_scanner_rounded,
                       isHighlighted: true,
-                      onTap: () => _recordSampleOperation(OperationType.scanAudit, 'Escanear producto'),
+                      onTap: () {
+                        Navigator.of(context)
+                            .push(MaterialPageRoute(builder: (_) => const MultifunctionScannerScreen()))
+                            .then((_) => _loadState());
+                      },
                     ),
                     const SizedBox(height: 12),
                     _buildOperationButton(
@@ -282,21 +287,21 @@ class _HomeScreenState extends State<HomeScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
-                  color: AppTheme.surfaceElevated,
+                  color: AppTheme.elevatedOf(context),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppTheme.border),
+                  border: Border.all(color: AppTheme.borderOf(context)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.sync_rounded, size: 18, color: AppTheme.textSecondary),
+                        Icon(Icons.sync_rounded, size: 18, color: AppTheme.textSecondaryOf(context)),
                         const SizedBox(width: 8),
-                        const Text(
+                        Text(
                           'Pendientes:',
                           style: TextStyle(
-                            color: AppTheme.textSecondary,
+                            color: AppTheme.textSecondaryOf(context),
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
                           ),
@@ -307,13 +312,13 @@ class _HomeScreenState extends State<HomeScreen> {
                           decoration: BoxDecoration(
                             color: _pendingCount > 0
                                 ? AppTheme.statusOffline.withOpacity(0.2)
-                                : AppTheme.border,
+                                : AppTheme.borderOf(context),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
                             '$_pendingCount',
                             style: TextStyle(
-                              color: _pendingCount > 0 ? AppTheme.statusOffline : AppTheme.textPrimary,
+                              color: _pendingCount > 0 ? AppTheme.statusOffline : AppTheme.textPrimaryOf(context),
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
                               fontFamily: 'Courier',
@@ -337,12 +342,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              backgroundColor: AppTheme.surfaceElevated,
+                              backgroundColor: AppTheme.elevatedOf(context),
                               content: Text(
                                 synced > 0
                                     ? '$synced operación(es) enviada(s) al PC exitosamente.'
                                     : 'Sin operaciones pendientes o no se pudo conectar al PC por LAN.',
-                                style: const TextStyle(color: AppTheme.textPrimary, fontSize: 13),
+                                style: TextStyle(color: AppTheme.textPrimaryOf(context), fontSize: 13),
                               ),
                               duration: const Duration(seconds: 2),
                             ),
@@ -367,7 +372,7 @@ class _HomeScreenState extends State<HomeScreen> {
     bool isHighlighted = false,
   }) {
     return Material(
-      color: isHighlighted ? AppTheme.primary : AppTheme.surface,
+      color: isHighlighted ? AppTheme.primary : AppTheme.surfaceOf(context),
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
@@ -377,7 +382,7 @@ class _HomeScreenState extends State<HomeScreen> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: isHighlighted ? AppTheme.primary : AppTheme.border,
+              color: isHighlighted ? AppTheme.primary : AppTheme.borderOf(context),
               width: 1.2,
             ),
           ),
@@ -385,7 +390,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Icon(
                 icon,
-                color: isHighlighted ? Colors.white : AppTheme.textPrimary,
+                color: isHighlighted ? Colors.white : AppTheme.textPrimaryOf(context),
                 size: 22,
               ),
               const SizedBox(width: 16),
@@ -393,7 +398,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Text(
                   label,
                   style: TextStyle(
-                    color: isHighlighted ? Colors.white : AppTheme.textPrimary,
+                    color: isHighlighted ? Colors.white : AppTheme.textPrimaryOf(context),
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
@@ -401,7 +406,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               Icon(
                 Icons.chevron_right_rounded,
-                color: isHighlighted ? Colors.white70 : AppTheme.textTertiary,
+                color: isHighlighted ? Colors.white70 : AppTheme.textTertiaryOf(context),
                 size: 20,
               ),
             ],

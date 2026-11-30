@@ -126,7 +126,7 @@ class _MultifunctionScannerScreenState extends State<MultifunctionScannerScreen>
   void _handleSaleMode(ParsedProductQr product) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppTheme.surfaceElevated,
+      backgroundColor: AppTheme.elevatedOf(context),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
       builder: (ctx) {
         int qty = 1;
@@ -151,8 +151,8 @@ class _MultifunctionScannerScreenState extends State<MultifunctionScannerScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(product.name, style: const TextStyle(color: AppTheme.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
-                            Text('SKU: ${product.sku} | Zona: ${product.zone}', style: const TextStyle(color: AppTheme.textSecondary, fontSize: 11)),
+                            Text(product.name, style: TextStyle(color: AppTheme.textPrimaryOf(context), fontSize: 16, fontWeight: FontWeight.w700)),
+                            Text('SKU: ${product.sku} | Zona: ${product.zone}', style: TextStyle(color: AppTheme.textSecondaryOf(context), fontSize: 11)),
                           ],
                         ),
                       ),
@@ -162,27 +162,27 @@ class _MultifunctionScannerScreenState extends State<MultifunctionScannerScreen>
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Precio Unitario: \$${product.price.toStringAsFixed(2)}', style: const TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
+                      Text('Precio Unitario: \$${product.price.toStringAsFixed(2)}', style: TextStyle(color: AppTheme.textPrimaryOf(context), fontWeight: FontWeight.w600)),
                       Row(
                         children: [
                           IconButton(
-                            icon: const Icon(Icons.remove_circle_outline, color: AppTheme.textPrimary),
+                            icon: Icon(Icons.remove_circle_outline, color: AppTheme.textPrimaryOf(context)),
                             onPressed: qty > 1 ? () => setModalState(() => qty -= 1) : null,
                           ),
-                          Text('$qty', style: const TextStyle(color: AppTheme.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
+                          Text('$qty', style: TextStyle(color: AppTheme.textPrimaryOf(context), fontSize: 16, fontWeight: FontWeight.w700)),
                           IconButton(
-                            icon: const Icon(Icons.add_circle_outline, color: AppTheme.textPrimary),
+                            icon: Icon(Icons.add_circle_outline, color: AppTheme.textPrimaryOf(context)),
                             onPressed: () => setModalState(() => qty += 1),
                           ),
                         ],
                       ),
                     ],
                   ),
-                  const Divider(color: AppTheme.border, height: 24),
+                  Divider(color: AppTheme.borderOf(context), height: 24),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Total Venta:', style: TextStyle(color: AppTheme.textSecondary, fontSize: 14)),
+                      Text('Total Venta:', style: TextStyle(color: AppTheme.textSecondaryOf(context), fontSize: 14)),
                       Text('\$${total.toStringAsFixed(2)}', style: const TextStyle(color: AppTheme.success, fontSize: 20, fontWeight: FontWeight.w800)),
                     ],
                   ),
@@ -228,7 +228,7 @@ class _MultifunctionScannerScreenState extends State<MultifunctionScannerScreen>
                           Navigator.of(context).pop();
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              backgroundColor: AppTheme.surfaceElevated,
+                              backgroundColor: AppTheme.elevatedOf(context),
                               content: Text('Venta de \$${total.toStringAsFixed(2)} registrada y encolada'),
                               duration: const Duration(seconds: 2),
                             ),
@@ -251,7 +251,7 @@ class _MultifunctionScannerScreenState extends State<MultifunctionScannerScreen>
   void _handleConsultationMode(ParsedProductQr product) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppTheme.surfaceElevated,
+      backgroundColor: AppTheme.elevatedOf(context),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
       builder: (ctx) {
         return Padding(
@@ -272,8 +272,8 @@ class _MultifunctionScannerScreenState extends State<MultifunctionScannerScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(product.name, style: const TextStyle(color: AppTheme.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
-                        Text('SKU / ID: ${product.sku}', style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12, fontFamily: 'Courier')),
+                        Text(product.name, style: TextStyle(color: AppTheme.textPrimaryOf(context), fontSize: 16, fontWeight: FontWeight.w700)),
+                        Text('SKU / ID: ${product.sku}', style: TextStyle(color: AppTheme.textSecondaryOf(context), fontSize: 12, fontFamily: 'Courier')),
                       ],
                     ),
                   ),
@@ -282,16 +282,16 @@ class _MultifunctionScannerScreenState extends State<MultifunctionScannerScreen>
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: AppTheme.surface, borderRadius: BorderRadius.circular(8), border: Border.all(color: AppTheme.border)),
+                decoration: BoxDecoration(color: AppTheme.surfaceOf(context), borderRadius: BorderRadius.circular(8), border: Border.all(color: AppTheme.borderOf(context))),
                 child: Column(
                   children: [
                     Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      const Text('Zona actual:', style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
-                      Text(product.zone, style: const TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
+                      Text('Zona actual:', style: TextStyle(color: AppTheme.textSecondaryOf(context), fontSize: 12)),
+                      Text(product.zone, style: TextStyle(color: AppTheme.textPrimaryOf(context), fontWeight: FontWeight.w600)),
                     ]),
                     const SizedBox(height: 8),
                     Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      const Text('Precio asignado:', style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+                      Text('Precio asignado:', style: TextStyle(color: AppTheme.textSecondaryOf(context), fontSize: 12)),
                       Text('\$${product.price.toStringAsFixed(2)}', style: const TextStyle(color: AppTheme.success, fontWeight: FontWeight.w700)),
                     ]),
                   ],
@@ -302,7 +302,7 @@ class _MultifunctionScannerScreenState extends State<MultifunctionScannerScreen>
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(foregroundColor: AppTheme.textPrimary, side: const BorderSide(color: AppTheme.border)),
+                      style: OutlinedButton.styleFrom(foregroundColor: AppTheme.textPrimaryOf(context), side: BorderSide(color: AppTheme.borderOf(context))),
                       onPressed: () => Navigator.of(context).pop(),
                       child: const Text('Cerrar'),
                     ),
@@ -335,7 +335,7 @@ class _MultifunctionScannerScreenState extends State<MultifunctionScannerScreen>
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppTheme.surfaceElevated,
+      backgroundColor: AppTheme.elevatedOf(context),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
       builder: (ctx) {
         return StatefulBuilder(
@@ -358,27 +358,27 @@ class _MultifunctionScannerScreenState extends State<MultifunctionScannerScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Traslado de Zona', style: const TextStyle(color: AppTheme.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
-                            Text(product.name, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+                            Text('Traslado de Zona', style: TextStyle(color: AppTheme.textPrimaryOf(context), fontSize: 16, fontWeight: FontWeight.w700)),
+                            Text(product.name, style: TextStyle(color: AppTheme.textSecondaryOf(context), fontSize: 12)),
                           ],
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  Text('Zona Origen: ${product.zone}', style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13, fontWeight: FontWeight.w500)),
+                  Text('Zona Origen: ${product.zone}', style: TextStyle(color: AppTheme.textSecondaryOf(context), fontSize: 13, fontWeight: FontWeight.w500)),
                   const SizedBox(height: 12),
-                  const Text('SELECCIONA ZONA DESTINO', style: TextStyle(color: AppTheme.textTertiary, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
+                  Text('SELECCIONA ZONA DESTINO', style: TextStyle(color: AppTheme.textTertiaryOf(context), fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
                   const SizedBox(height: 6),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(color: AppTheme.surface, borderRadius: BorderRadius.circular(8), border: Border.all(color: AppTheme.border)),
+                    decoration: BoxDecoration(color: AppTheme.surfaceOf(context), borderRadius: BorderRadius.circular(8), border: Border.all(color: AppTheme.borderOf(context))),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: destinationZone,
                         isExpanded: true,
-                        dropdownColor: AppTheme.surfaceElevated,
-                        style: const TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600),
+                        dropdownColor: AppTheme.elevatedOf(context),
+                        style: TextStyle(color: AppTheme.textPrimaryOf(context), fontWeight: FontWeight.w600),
                         items: availableZones.map((z) => DropdownMenuItem(value: z, child: Text(z))).toList(),
                         onChanged: (val) {
                           if (val != null) setModalState(() => destinationZone = val);
@@ -426,7 +426,7 @@ class _MultifunctionScannerScreenState extends State<MultifunctionScannerScreen>
                           Navigator.of(context).pop();
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              backgroundColor: AppTheme.surfaceElevated,
+                              backgroundColor: AppTheme.elevatedOf(context),
                               content: Text('Traslado a $destinationZone registrado con éxito'),
                               duration: const Duration(seconds: 2),
                             ),
@@ -451,13 +451,13 @@ class _MultifunctionScannerScreenState extends State<MultifunctionScannerScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.surfaceElevated,
-        title: const Text('Ingresar Código o Payload', style: TextStyle(color: AppTheme.textPrimary, fontSize: 16)),
+        backgroundColor: AppTheme.elevatedOf(context),
+        title: Text('Ingresar Código o Payload', style: TextStyle(color: AppTheme.textPrimaryOf(context), fontSize: 16)),
         content: TextField(
           controller: textController,
           autofocus: true,
-          style: const TextStyle(color: AppTheme.textPrimary, fontFamily: 'Courier'),
-          decoration: const InputDecoration(hintText: 'Ej. JOY-001 o SV1|...', hintStyle: TextStyle(color: AppTheme.textTertiary)),
+          style: TextStyle(color: AppTheme.textPrimaryOf(context), fontFamily: 'Courier'),
+          decoration: InputDecoration(hintText: 'Ej. JOY-001 o SV1|...', hintStyle: TextStyle(color: AppTheme.textTertiaryOf(context))),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancelar')),
@@ -492,7 +492,7 @@ class _MultifunctionScannerScreenState extends State<MultifunctionScannerScreen>
         children: [
           // Selector de Modo de Escaneo
           Container(
-            color: const Color(0xFF151C2C),
+            color: AppTheme.surfaceOf(context),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Row(
               children: [
@@ -590,16 +590,16 @@ class _MultifunctionScannerScreenState extends State<MultifunctionScannerScreen>
           decoration: BoxDecoration(
             color: isSelected ? activeColor.withOpacity(0.18) : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: isSelected ? activeColor : AppTheme.border),
+            border: Border.all(color: isSelected ? activeColor : AppTheme.borderOf(context)),
           ),
           child: Column(
             children: [
-              Icon(icon, size: 18, color: isSelected ? activeColor : AppTheme.textTertiary),
+              Icon(icon, size: 18, color: isSelected ? activeColor : AppTheme.textTertiaryOf(context)),
               const SizedBox(height: 2),
               Text(
                 label,
                 style: TextStyle(
-                  color: isSelected ? activeColor : AppTheme.textSecondary,
+                  color: isSelected ? activeColor : AppTheme.textSecondaryOf(context),
                   fontSize: 10,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 ),

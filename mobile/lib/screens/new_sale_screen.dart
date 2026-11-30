@@ -6,6 +6,7 @@ import '../models/pending_operation.dart';
 import '../services/identity_service.dart';
 import '../services/scanner_service.dart';
 import '../services/sync_service.dart';
+import 'qr_scanner_screen.dart';
 
 class NewSaleScreen extends StatefulWidget {
   const NewSaleScreen({super.key});
@@ -79,9 +80,14 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
     setState(() => _isScanning = true);
 
     try {
-      // Intentar lectura QR por cámara (mobile_scanner / barcode_scan)
-      // Usamos entrada de texto como fallback universal compatible sin dependencia nativa
-      final raw = await _showManualScanDialog();
+      final raw = await Navigator.of(context).push<String>(
+        MaterialPageRoute(
+          builder: (_) => const QrScannerScreen(
+            title: 'ESCANEAR PRODUCTO',
+            subtitle: 'Apunta la cámara al QR o código de barras del producto',
+          ),
+        ),
+      );
       if (raw == null || raw.isEmpty) return;
 
       final parsed = ScannerService.instance.parsePayload(raw);
@@ -97,65 +103,6 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
     }
   }
 
-  /// Diálogo de entrada manual (HID lector / teclado): acepta QR escaneado por
-  /// lectores USB/Bluetooth que inyectan texto directamente en el campo.
-  Future<String?> _showManualScanDialog() {
-    final ctrl = TextEditingController();
-    return showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.surfaceElevated,
-        title: Row(
-          children: [
-            const Icon(Icons.qr_code_scanner, color: AppTheme.primary, size: 22),
-            const SizedBox(width: 10),
-            const Text('Escanear Producto',
-                style: TextStyle(color: AppTheme.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Apunta la cámara al código QR del producto o pega el código escaneado por lector USB.',
-              style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: ctrl,
-              autofocus: true,
-              decoration: InputDecoration(
-                hintText: 'Código QR / SKU / Barcode',
-                prefixIcon: const Icon(Icons.qr_code_rounded, color: AppTheme.textSecondary, size: 20),
-                filled: true,
-                fillColor: AppTheme.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppTheme.border),
-                ),
-              ),
-              style: const TextStyle(color: AppTheme.textPrimary, fontFamily: 'Courier'),
-              onSubmitted: (v) => Navigator.of(ctx).pop(v.trim()),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(null),
-            child: const Text('Cancelar', style: TextStyle(color: AppTheme.textSecondary)),
-          ),
-          ElevatedButton.icon(
-            icon: const Icon(Icons.add_shopping_cart, size: 18),
-            label: const Text('Agregar'),
-            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primary),
-            onPressed: () => Navigator.of(ctx).pop(ctrl.text.trim()),
-          ),
-        ],
-      ),
-    );
-  }
-
   /// Agrega producto al carrito; suma cantidad si ya existe el SKU.
   void _addToCart({required String sku, required String name, required double price}) {
     setState(() {
@@ -168,12 +115,12 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
     });
 
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      backgroundColor: AppTheme.surfaceElevated,
+      backgroundColor: AppTheme.elevatedOf(context),
       duration: const Duration(seconds: 2),
       content: Row(children: [
         const Icon(Icons.check_circle_rounded, color: AppTheme.statusOnline, size: 18),
         const SizedBox(width: 8),
-        Expanded(child: Text('$name agregado al carrito', style: const TextStyle(color: AppTheme.textPrimary, fontSize: 13))),
+        Expanded(child: Text('$name agregado al carrito', style: TextStyle(color: AppTheme.textPrimaryOf(context), fontSize: 13))),
       ]),
     ));
   }
@@ -300,7 +247,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
         final totalStr = useCart ? _cartTotal.toStringAsFixed(2) : ((double.tryParse(_priceController.text.replaceAll(',', '.')) ?? 0.0) * _quantity).toStringAsFixed(2);
 
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          backgroundColor: AppTheme.surfaceElevated,
+          backgroundColor: AppTheme.elevatedOf(context),
           content: Row(children: [
             Icon(
               synced > 0 ? Icons.check_circle_rounded : Icons.cloud_off_rounded,
@@ -312,7 +259,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
               synced > 0
                   ? '${useCart ? "${_cart.length} ítems" : "Venta"} registrada y enviada al PC. Total: \$$totalStr'
                   : 'Venta guardada localmente (pendiente LAN). Total: \$$totalStr',
-              style: const TextStyle(color: AppTheme.textPrimary, fontSize: 13),
+              style: TextStyle(color: AppTheme.textPrimaryOf(context), fontSize: 13),
             )),
           ]),
           duration: const Duration(seconds: 3),
@@ -404,12 +351,12 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
                         // Separador
                         Row(children: [
-                          const Expanded(child: Divider(color: AppTheme.border)),
+                          Expanded(child: Divider(color: AppTheme.borderOf(context))),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: Text('o ingresa manualmente', style: TextStyle(color: AppTheme.textSecondary.withOpacity(0.7), fontSize: 12)),
+                            child: Text('o ingresa manualmente', style: TextStyle(color: AppTheme.textSecondaryOf(context).withOpacity(0.7), fontSize: 12)),
                           ),
-                          const Expanded(child: Divider(color: AppTheme.border)),
+                          Expanded(child: Divider(color: AppTheme.borderOf(context))),
                         ]),
                         const SizedBox(height: 16),
 
@@ -510,7 +457,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
             label: const Text('AGREGAR AL CARRITO'),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppTheme.primary,
-              side: const BorderSide(color: AppTheme.border),
+              side: BorderSide(color: AppTheme.borderOf(context)),
               padding: const EdgeInsets.symmetric(vertical: 12),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
@@ -522,15 +469,15 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
   }
 
   static Widget _buildLabel(String text) => Text(text,
-      style: const TextStyle(color: AppTheme.textSecondary, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8));
+      style: TextStyle(color: AppTheme.textSecondaryOf(context), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8));
 
   static InputDecoration _inputDecoration(String hint, IconData icon) => InputDecoration(
         hintText: hint,
-        prefixIcon: Icon(icon, color: AppTheme.textSecondary, size: 20),
+        prefixIcon: Icon(icon, color: AppTheme.textSecondaryOf(context), size: 20),
         filled: true,
-        fillColor: AppTheme.surface,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppTheme.border)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppTheme.border)),
+        fillColor: AppTheme.surfaceOf(context),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: AppTheme.borderOf(context))),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: AppTheme.borderOf(context))),
       );
 }
 
@@ -546,17 +493,17 @@ class _VendedorBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppTheme.surface,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppTheme.border),
+        border: Border.all(color: AppTheme.borderOf(context)),
       ),
       child: Row(children: [
         const Icon(Icons.badge_outlined, color: AppTheme.primary, size: 20),
         const SizedBox(width: 10),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Vendedor: $employeeName', style: const TextStyle(color: AppTheme.textPrimary, fontSize: 14, fontWeight: FontWeight.w600)),
+          Text('Vendedor: $employeeName', style: TextStyle(color: AppTheme.textPrimaryOf(context), fontSize: 14, fontWeight: FontWeight.w600)),
           if (employeeCode.isNotEmpty)
-            Text('Código: $employeeCode', style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12, fontFamily: 'Courier')),
+            Text('Código: $employeeCode', style: TextStyle(color: AppTheme.textSecondaryOf(context), fontSize: 12, fontFamily: 'Courier')),
         ])),
       ]),
     );
@@ -575,7 +522,7 @@ class _CartSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.surface,
+        color: AppTheme.surfaceOf(context),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppTheme.primary.withOpacity(0.3)),
       ),
@@ -588,7 +535,7 @@ class _CartSection extends StatelessWidget {
               const Icon(Icons.shopping_cart_rounded, color: AppTheme.primary, size: 18),
               const SizedBox(width: 8),
               Text('CARRITO (${cart.length} ítem${cart.length != 1 ? 's' : ''})',
-                  style: const TextStyle(color: AppTheme.textSecondary, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
+                  style: TextStyle(color: AppTheme.textSecondaryOf(context), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
               const Spacer(),
               TextButton.icon(
                 icon: const Icon(Icons.qr_code_scanner, size: 16),
@@ -598,18 +545,18 @@ class _CartSection extends StatelessWidget {
               ),
             ]),
           ),
-          const Divider(height: 1, color: AppTheme.border),
+          Divider(height: 1, color: AppTheme.borderOf(context)),
           ...cart.asMap().entries.map((e) => _CartItemTile(
                 index: e.key,
                 item: e.value,
                 onRemove: () => onRemove(e.key),
                 onQtyChange: (d) => onQtyChange(e.key, d),
               )),
-          const Divider(height: 1, color: AppTheme.border),
+          Divider(height: 1, color: AppTheme.borderOf(context)),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              const Text('TOTAL:', style: TextStyle(color: AppTheme.textSecondary, fontSize: 13, fontWeight: FontWeight.w700)),
+              Text('TOTAL:', style: TextStyle(color: AppTheme.textSecondaryOf(context), fontSize: 13, fontWeight: FontWeight.w700)),
               Text('\$${cartTotal.toStringAsFixed(2)}',
                   style: const TextStyle(color: AppTheme.statusOnline, fontSize: 22, fontWeight: FontWeight.w800, fontFamily: 'Courier')),
             ]),
@@ -633,8 +580,8 @@ class _CartItemTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Row(children: [
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(item.name, style: const TextStyle(color: AppTheme.textPrimary, fontSize: 13, fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
-          Text(item.sku, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 11, fontFamily: 'Courier')),
+          Text(item.name, style: TextStyle(color: AppTheme.textPrimaryOf(context), fontSize: 13, fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
+          Text(item.sku, style: TextStyle(color: AppTheme.textSecondaryOf(context), fontSize: 11, fontFamily: 'Courier')),
         ])),
         const SizedBox(width: 10),
         // Selector de cantidad inline
@@ -642,7 +589,7 @@ class _CartItemTile extends StatelessWidget {
           _MiniBtn(icon: Icons.remove, onTap: () => onQtyChange(-1)),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text('${item.quantity}', style: const TextStyle(color: AppTheme.textPrimary, fontSize: 15, fontWeight: FontWeight.w700, fontFamily: 'Courier')),
+            child: Text('${item.quantity}', style: TextStyle(color: AppTheme.textPrimaryOf(context), fontSize: 15, fontWeight: FontWeight.w700, fontFamily: 'Courier')),
           ),
           _MiniBtn(icon: Icons.add, onTap: () => onQtyChange(1)),
         ]),
@@ -672,8 +619,8 @@ class _MiniBtn extends StatelessWidget {
       onTap: onTap,
       child: Container(
         width: 26, height: 26,
-        decoration: BoxDecoration(color: AppTheme.surface, border: Border.all(color: AppTheme.border), borderRadius: BorderRadius.circular(6)),
-        child: Icon(icon, size: 14, color: AppTheme.textPrimary),
+        decoration: BoxDecoration(color: AppTheme.surfaceOf(context), border: Border.all(color: AppTheme.borderOf(context)), borderRadius: BorderRadius.circular(6)),
+        child: Icon(icon, size: 14, color: AppTheme.textPrimaryOf(context)),
       ),
     );
   }
@@ -687,15 +634,15 @@ class _QtySelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text('CANTIDAD', style: TextStyle(color: AppTheme.textSecondary, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
+      Text('CANTIDAD', style: TextStyle(color: AppTheme.textSecondaryOf(context), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
       const SizedBox(height: 6),
       Container(
         height: 54,
         padding: const EdgeInsets.symmetric(horizontal: 6),
-        decoration: BoxDecoration(color: AppTheme.surface, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppTheme.border)),
+        decoration: BoxDecoration(color: AppTheme.surfaceOf(context), borderRadius: BorderRadius.circular(10), border: Border.all(color: AppTheme.borderOf(context))),
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          IconButton(icon: const Icon(Icons.remove, size: 18), onPressed: onDec, color: AppTheme.textPrimary),
-          Text('$qty', style: const TextStyle(color: AppTheme.textPrimary, fontSize: 18, fontWeight: FontWeight.w700, fontFamily: 'Courier')),
+          IconButton(icon: const Icon(Icons.remove, size: 18), onPressed: onDec, color: AppTheme.textPrimaryOf(context)),
+          Text('$qty', style: TextStyle(color: AppTheme.textPrimaryOf(context), fontSize: 18, fontWeight: FontWeight.w700, fontFamily: 'Courier')),
           IconButton(icon: const Icon(Icons.add, size: 18), onPressed: onInc, color: AppTheme.primary),
         ]),
       ),
@@ -714,8 +661,8 @@ class _ConfirmSaleButton extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceElevated,
-        border: const Border(top: BorderSide(color: AppTheme.border)),
+        color: AppTheme.elevatedOf(context),
+        border: Border(top: BorderSide(color: AppTheme.borderOf(context))),
       ),
       child: SizedBox(
         width: double.infinity,

@@ -146,7 +146,7 @@ class _StockMovementScreenState extends State<StockMovementScreen> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          backgroundColor: AppTheme.surfaceElevated,
+          backgroundColor: AppTheme.elevatedOf(context),
           content: Row(
             children: [
               Icon(Icons.check_circle_outline, color: accentColor, size: 20),
@@ -154,7 +154,7 @@ class _StockMovementScreenState extends State<StockMovementScreen> {
               Expanded(
                 child: Text(
                   '${isEntry ? "Entrada" : "Salida"} de $_quantity uds. registrada',
-                  style: const TextStyle(color: AppTheme.textPrimary, fontSize: 13),
+                  style: TextStyle(color: AppTheme.textPrimaryOf(context), fontSize: 13),
                 ),
               ),
             ],
@@ -171,7 +171,7 @@ class _StockMovementScreenState extends State<StockMovementScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(screenTitle),
-        backgroundColor: AppTheme.background,
+        backgroundColor: AppTheme.bgOf(context),
         elevation: 0,
       ),
       body: SafeArea(
@@ -215,7 +215,7 @@ class _StockMovementScreenState extends State<StockMovementScreen> {
               // Código / SKU con botón de escáner
               Text(
                 'CÓDIGO O SKU DEL PRODUCTO',
-                style: TextStyle(color: AppTheme.textSecondary, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8),
+                style: TextStyle(color: AppTheme.textSecondaryOf(context), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8),
               ),
               const SizedBox(height: 6),
               Row(
@@ -223,14 +223,14 @@ class _StockMovementScreenState extends State<StockMovementScreen> {
                   Expanded(
                     child: TextFormField(
                       controller: _codeController,
-                      style: const TextStyle(color: AppTheme.textPrimary, fontFamily: 'Courier', fontWeight: FontWeight.w600),
+                      style: TextStyle(color: AppTheme.textPrimaryOf(context), fontFamily: 'Courier', fontWeight: FontWeight.w600),
                       decoration: InputDecoration(
                         hintText: 'Ej. JOY-001 o escanea QR',
-                        hintStyle: const TextStyle(color: AppTheme.textTertiary),
+                        hintStyle: TextStyle(color: AppTheme.textTertiaryOf(context)),
                         filled: true,
-                        fillColor: AppTheme.surface,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppTheme.border)),
-                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppTheme.border)),
+                        fillColor: AppTheme.surfaceOf(context),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: AppTheme.borderOf(context))),
+                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: AppTheme.borderOf(context))),
                         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: accentColor)),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                       ),
@@ -240,8 +240,8 @@ class _StockMovementScreenState extends State<StockMovementScreen> {
                   const SizedBox(width: 10),
                   IconButton.filled(
                     style: IconButton.styleFrom(
-                      backgroundColor: AppTheme.surfaceElevated,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: const BorderSide(color: AppTheme.border)),
+                      backgroundColor: AppTheme.elevatedOf(context),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: AppTheme.borderOf(context))),
                       padding: const EdgeInsets.all(12),
                     ),
                     icon: Icon(Icons.qr_code_scanner_rounded, color: accentColor),
@@ -256,19 +256,19 @@ class _StockMovementScreenState extends State<StockMovementScreen> {
               // Descripción
               Text(
                 'DESCRIPCIÓN DEL ARTÍCULO',
-                style: TextStyle(color: AppTheme.textSecondary, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8),
+                style: TextStyle(color: AppTheme.textSecondaryOf(context), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8),
               ),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _descController,
-                style: const TextStyle(color: AppTheme.textPrimary),
+                style: TextStyle(color: AppTheme.textPrimaryOf(context)),
                 decoration: InputDecoration(
                   hintText: 'Ej. Anillo Solitario Oro Blanco',
-                  hintStyle: const TextStyle(color: AppTheme.textTertiary),
+                  hintStyle: TextStyle(color: AppTheme.textTertiaryOf(context)),
                   filled: true,
-                  fillColor: AppTheme.surface,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppTheme.border)),
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppTheme.border)),
+                  fillColor: AppTheme.surfaceOf(context),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: AppTheme.borderOf(context))),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: AppTheme.borderOf(context))),
                   focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: accentColor)),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 ),
@@ -288,29 +288,29 @@ class _StockMovementScreenState extends State<StockMovementScreen> {
                       children: [
                         Text(
                           'CANTIDAD',
-                          style: TextStyle(color: AppTheme.textSecondary, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8),
+                          style: TextStyle(color: AppTheme.textSecondaryOf(context), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8),
                         ),
                         const SizedBox(height: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                           decoration: BoxDecoration(
-                            color: AppTheme.surface,
+                            color: AppTheme.surfaceOf(context),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: AppTheme.border),
+                            border: Border.all(color: AppTheme.borderOf(context)),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               IconButton(
-                                icon: const Icon(Icons.remove, size: 18, color: AppTheme.textPrimary),
+                                icon: Icon(Icons.remove, size: 18, color: AppTheme.textPrimaryOf(context)),
                                 onPressed: _quantity > 1 ? () => setState(() => _quantity -= 1) : null,
                               ),
                               Text(
                                 '$_quantity',
-                                style: const TextStyle(color: AppTheme.textPrimary, fontSize: 16, fontWeight: FontWeight.w700),
+                                style: TextStyle(color: AppTheme.textPrimaryOf(context), fontSize: 16, fontWeight: FontWeight.w700),
                               ),
                               IconButton(
-                                icon: const Icon(Icons.add, size: 18, color: AppTheme.textPrimary),
+                                icon: Icon(Icons.add, size: 18, color: AppTheme.textPrimaryOf(context)),
                                 onPressed: () => setState(() => _quantity += 1),
                               ),
                             ],
@@ -330,22 +330,22 @@ class _StockMovementScreenState extends State<StockMovementScreen> {
                       children: [
                         Text(
                           isEntry ? 'ZONA DESTINO' : 'ZONA ORIGEN',
-                          style: TextStyle(color: AppTheme.textSecondary, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8),
+                          style: TextStyle(color: AppTheme.textSecondaryOf(context), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8),
                         ),
                         const SizedBox(height: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           decoration: BoxDecoration(
-                            color: AppTheme.surface,
+                            color: AppTheme.surfaceOf(context),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: AppTheme.border),
+                            border: Border.all(color: AppTheme.borderOf(context)),
                           ),
                           child: DropdownButtonHideUnderline(
                             child: DropdownButton<String>(
                               value: _selectedZone,
                               isExpanded: true,
-                              dropdownColor: AppTheme.surfaceElevated,
-                              style: const TextStyle(color: AppTheme.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
+                              dropdownColor: AppTheme.elevatedOf(context),
+                              style: TextStyle(color: AppTheme.textPrimaryOf(context), fontSize: 13, fontWeight: FontWeight.w600),
                               items: availableZones.map((z) => DropdownMenuItem(value: z, child: Text(z))).toList(),
                               onChanged: (val) {
                                 if (val != null) setState(() => _selectedZone = val);
@@ -364,20 +364,20 @@ class _StockMovementScreenState extends State<StockMovementScreen> {
               // Motivo / Notas
               Text(
                 'MOTIVO / NOTAS ADICIONALES',
-                style: TextStyle(color: AppTheme.textSecondary, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8),
+                style: TextStyle(color: AppTheme.textSecondaryOf(context), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8),
               ),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _notesController,
-                style: const TextStyle(color: AppTheme.textPrimary),
+                style: TextStyle(color: AppTheme.textPrimaryOf(context)),
                 maxLines: 2,
                 decoration: InputDecoration(
                   hintText: isEntry ? 'Ej. Factura proveedor #4910' : 'Ej. Merma por daño en exhibición',
-                  hintStyle: const TextStyle(color: AppTheme.textTertiary),
+                  hintStyle: TextStyle(color: AppTheme.textTertiaryOf(context)),
                   filled: true,
-                  fillColor: AppTheme.surface,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppTheme.border)),
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppTheme.border)),
+                  fillColor: AppTheme.surfaceOf(context),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: AppTheme.borderOf(context))),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: AppTheme.borderOf(context))),
                   focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: accentColor)),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 ),

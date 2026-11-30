@@ -19,14 +19,23 @@ class AppTheme {
   static const Color success = Color(0xFF27C93F);
   static const Color warning = Color(0xFFFFBD2E);
 
-  // Paleta modo claro
-  static const Color lightBackground = Color(0xFFF6F8FA);
+  // Paleta modo claro (alto contraste y legibilidad)
+  static const Color lightBackground = Color(0xFFF1F5F9);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightSurfaceElevated = Color(0xFFF0F2F5);
-  static const Color lightBorder = Color(0xFFD0D7DE);
-  static const Color lightTextPrimary = Color(0xFF1F2328);
-  static const Color lightTextSecondary = Color(0xFF656D76);
-  static const Color lightTextTertiary = Color(0xFF8C959F);
+  static const Color lightSurfaceElevated = Color(0xFFFFFFFF);
+  static const Color lightBorder = Color(0xFFCBD5E1);
+  static const Color lightTextPrimary = Color(0xFF0F172A);
+  static const Color lightTextSecondary = Color(0xFF475569);
+  static const Color lightTextTertiary = Color(0xFF64748B);
+
+  static bool isDark(BuildContext context) => Theme.of(context).brightness == Brightness.dark;
+  static Color bgOf(BuildContext context) => isDark(context) ? background : lightBackground;
+  static Color surfaceOf(BuildContext context) => isDark(context) ? surface : lightSurface;
+  static Color elevatedOf(BuildContext context) => isDark(context) ? surfaceElevated : lightSurfaceElevated;
+  static Color borderOf(BuildContext context) => isDark(context) ? border : lightBorder;
+  static Color textPrimaryOf(BuildContext context) => isDark(context) ? textPrimary : lightTextPrimary;
+  static Color textSecondaryOf(BuildContext context) => isDark(context) ? textSecondary : lightTextSecondary;
+  static Color textTertiaryOf(BuildContext context) => isDark(context) ? textTertiary : lightTextTertiary;
 
   static ThemeData get lightTheme {
     return ThemeData(

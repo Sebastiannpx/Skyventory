@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
 import '../core/app_theme.dart';
 import '../services/identity_service.dart';
 import '../services/pairing_service.dart';
 import '../widgets/custom_button.dart';
 import 'identity_screen.dart';
+import 'qr_scanner_screen.dart';
+export 'qr_scanner_screen.dart';
 
 /// Formateador que agrupa caracteres de 4 en 4 separados por guiones
 class PairingCodeInputFormatter extends TextInputFormatter {
@@ -29,150 +30,6 @@ class PairingCodeInputFormatter extends TextInputFormatter {
     return TextEditingValue(
       text: formatted,
       selection: TextSelection.collapsed(offset: formatted.length),
-    );
-  }
-}
-
-/// Pantalla con cámara y visor para escaneo de códigos QR de vinculación
-class QrScannerScreen extends StatefulWidget {
-  const QrScannerScreen({super.key});
-
-  @override
-  State<QrScannerScreen> createState() => _QrScannerScreenState();
-}
-
-class _QrScannerScreenState extends State<QrScannerScreen>
-    with WidgetsBindingObserver {
-  final MobileScannerController _controller = MobileScannerController(
-    detectionSpeed: DetectionSpeed.noDuplicates,
-  );
-  bool _hasScanned = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (!_controller.value.isInitialized) return;
-    switch (state) {
-      case AppLifecycleState.resumed:
-        _controller.start();
-        break;
-      case AppLifecycleState.inactive:
-      case AppLifecycleState.paused:
-      case AppLifecycleState.detached:
-      case AppLifecycleState.hidden:
-        _controller.stop();
-        break;
-    }
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _onDetect(BarcodeCapture capture) {
-    if (_hasScanned) return;
-    for (final barcode in capture.barcodes) {
-      final value = barcode.rawValue;
-      if (value != null && value.trim().isNotEmpty) {
-        _hasScanned = true;
-        Navigator.of(context).pop(value.trim());
-        break;
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        title: const Text('ESCANEAR CÓDIGO QR'),
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.flash_on_rounded),
-            tooltip: 'Linterna',
-            onPressed: () => _controller.toggleTorch(),
-          ),
-          IconButton(
-            icon: const Icon(Icons.cameraswitch_rounded),
-            tooltip: 'Cambiar cámara',
-            onPressed: () => _controller.switchCamera(),
-          ),
-        ],
-      ),
-      body: Stack(
-        alignment: Alignment.center,
-        children: [
-          MobileScanner(
-            controller: _controller,
-            onDetect: _onDetect,
-            errorBuilder: (context, error, child) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.videocam_off_rounded, color: AppTheme.danger, size: 48),
-                      const SizedBox(height: 12),
-                      Text(
-                        error.errorCode == MobileScannerErrorCode.permissionDenied
-                            ? 'Permiso de cámara denegado.\nActívalo en los ajustes de tu dispositivo.'
-                            : 'No se pudo iniciar la cámara (${error.errorCode.name}).',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white, fontSize: 14),
-                      ),
-                      const SizedBox(height: 16),
-                      ElevatedButton.icon(
-                        onPressed: () => _controller.start(),
-                        icon: const Icon(Icons.refresh_rounded, size: 18),
-                        label: const Text('Reintentar'),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-          // Borde guía del escáner
-          Container(
-            width: 260,
-            height: 260,
-            decoration: BoxDecoration(
-              border: Border.all(color: AppTheme.primary, width: 2.5),
-              borderRadius: BorderRadius.circular(16),
-            ),
-          ),
-          Positioned(
-            bottom: 40,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.75),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Text(
-                'Apunta al código QR en Skyventory Desktop',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -356,20 +213,20 @@ class _PairingScreenState extends State<PairingScreen> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const SizedBox(height: 20),
-              const Text(
+              Text(
                 'Vincular dispositivo',
                 style: TextStyle(
-                  color: AppTheme.textPrimary,
+                  color: AppTheme.textPrimaryOf(context),
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'Introduce el código mostrado\nen Skyventory Desktop:',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: AppTheme.textSecondary,
+                  color: AppTheme.textSecondaryOf(context),
                   fontSize: 14,
                   height: 1.4,
                 ),
@@ -385,8 +242,8 @@ class _PairingScreenState extends State<PairingScreen> {
                 inputFormatters: [
                   PairingCodeInputFormatter(),
                 ],
-                style: const TextStyle(
-                  color: AppTheme.textPrimary,
+                style: TextStyle(
+                  color: AppTheme.textPrimaryOf(context),
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.5,
@@ -402,7 +259,7 @@ class _PairingScreenState extends State<PairingScreen> {
                     onPressed: _isLoading ? null : _openQrScanner,
                   ),
                   suffixIcon: IconButton(
-                    icon: const Icon(Icons.camera_alt_outlined, color: AppTheme.textSecondary),
+                    icon: Icon(Icons.camera_alt_outlined, color: AppTheme.textSecondaryOf(context)),
                     tooltip: 'Abrir cámara QR',
                     onPressed: _isLoading ? null : _openQrScanner,
                   ),
@@ -411,11 +268,11 @@ class _PairingScreenState extends State<PairingScreen> {
               ),
 
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'El código contiene 24 caracteres alfanuméricos generados desde Desktop o escanea el QR.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: AppTheme.textTertiary,
+                  color: AppTheme.textTertiaryOf(context),
                   fontSize: 11,
                   height: 1.3,
                 ),
@@ -432,10 +289,10 @@ class _PairingScreenState extends State<PairingScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Host / IP del servidor',
                           style: TextStyle(
-                            color: AppTheme.textSecondary,
+                            color: AppTheme.textSecondaryOf(context),
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -444,21 +301,21 @@ class _PairingScreenState extends State<PairingScreen> {
                         TextField(
                           controller: _hostController,
                           keyboardType: TextInputType.text,
-                          style: const TextStyle(
-                            color: AppTheme.textPrimary,
+                          style: TextStyle(
+                            color: AppTheme.textPrimaryOf(context),
                             fontSize: 13,
                             fontFamily: 'Courier',
                           ),
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             hintText: '192.168.40.13',
                             hintStyle: TextStyle(
-                              color: AppTheme.textTertiary,
+                              color: AppTheme.textTertiaryOf(context),
                               fontFamily: 'Courier',
                             ),
                             prefixIcon: Icon(
                               Icons.lan_outlined,
                               size: 18,
-                              color: AppTheme.textTertiary,
+                              color: AppTheme.textTertiaryOf(context),
                             ),
                             isDense: true,
                           ),
@@ -472,10 +329,10 @@ class _PairingScreenState extends State<PairingScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Puerto',
                           style: TextStyle(
-                            color: AppTheme.textSecondary,
+                            color: AppTheme.textSecondaryOf(context),
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -485,21 +342,21 @@ class _PairingScreenState extends State<PairingScreen> {
                           controller: _portController,
                           keyboardType: TextInputType.number,
                           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                          style: const TextStyle(
-                            color: AppTheme.textPrimary,
+                          style: TextStyle(
+                            color: AppTheme.textPrimaryOf(context),
                             fontSize: 13,
                             fontFamily: 'Courier',
                           ),
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             hintText: '43211',
                             hintStyle: TextStyle(
-                              color: AppTheme.textTertiary,
+                              color: AppTheme.textTertiaryOf(context),
                               fontFamily: 'Courier',
                             ),
                             prefixIcon: Icon(
                               Icons.tag,
                               size: 18,
-                              color: AppTheme.textTertiary,
+                              color: AppTheme.textTertiaryOf(context),
                             ),
                             isDense: true,
                           ),

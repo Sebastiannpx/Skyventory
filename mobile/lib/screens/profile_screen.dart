@@ -193,19 +193,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
             }
 
             return AlertDialog(
-              backgroundColor: AppTheme.surfaceElevated,
+              backgroundColor: AppTheme.elevatedOf(context),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: const BorderSide(color: AppTheme.border),
+                side: BorderSide(color: AppTheme.borderOf(context)),
               ),
-              title: const Row(
+              title: Row(
                 children: [
                   Icon(Icons.wifi_tethering_rounded, color: AppTheme.primary, size: 22),
                   SizedBox(width: 8),
                   Text(
                     'Configuración Red LAN',
                     style: TextStyle(
-                      color: AppTheme.textPrimary,
+                      color: AppTheme.textPrimaryOf(context),
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                     ),
@@ -217,15 +217,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Ajusta la IP y el puerto de Skyventory Desktop en tu red Wi-Fi:',
-                      style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+                      style: TextStyle(color: AppTheme.textSecondaryOf(context), fontSize: 13),
                     ),
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       'Host / IP del servidor',
                       style: TextStyle(
-                        color: AppTheme.textSecondary,
+                        color: AppTheme.textSecondaryOf(context),
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -234,23 +234,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     TextField(
                       controller: hostController,
                       keyboardType: TextInputType.text,
-                      style: const TextStyle(
-                        color: AppTheme.textPrimary,
+                      style: TextStyle(
+                        color: AppTheme.textPrimaryOf(context),
                         fontSize: 13,
                         fontFamily: 'Courier',
                       ),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: '192.168.40.13',
-                        hintStyle: TextStyle(color: AppTheme.textTertiary, fontFamily: 'Courier'),
-                        prefixIcon: Icon(Icons.lan_outlined, size: 18, color: AppTheme.textTertiary),
+                        hintStyle: TextStyle(color: AppTheme.textTertiaryOf(context), fontFamily: 'Courier'),
+                        prefixIcon: Icon(Icons.lan_outlined, size: 18, color: AppTheme.textTertiaryOf(context)),
                         isDense: true,
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const Text(
+                    Text(
                       'Puerto',
                       style: TextStyle(
-                        color: AppTheme.textSecondary,
+                        color: AppTheme.textSecondaryOf(context),
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -260,15 +260,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       controller: portController,
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      style: const TextStyle(
-                        color: AppTheme.textPrimary,
+                      style: TextStyle(
+                        color: AppTheme.textPrimaryOf(context),
                         fontSize: 13,
                         fontFamily: 'Courier',
                       ),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: '43211',
-                        hintStyle: TextStyle(color: AppTheme.textTertiary, fontFamily: 'Courier'),
-                        prefixIcon: Icon(Icons.tag, size: 18, color: AppTheme.textTertiary),
+                        hintStyle: TextStyle(color: AppTheme.textTertiaryOf(context), fontFamily: 'Courier'),
+                        prefixIcon: Icon(Icons.tag, size: 18, color: AppTheme.textTertiaryOf(context)),
                         isDense: true,
                       ),
                     ),
@@ -330,7 +330,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         label: Text(isTesting ? 'Probando...' : 'Probar conexión'),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppTheme.primary,
-                          side: const BorderSide(color: AppTheme.border),
+                          side: BorderSide(color: AppTheme.borderOf(context)),
                         ),
                       ),
                     ),
@@ -340,7 +340,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Cancelar', style: TextStyle(color: AppTheme.textSecondary)),
+                  child: Text('Cancelar', style: TextStyle(color: AppTheme.textSecondaryOf(context))),
                 ),
                 ElevatedButton(
                   onPressed: saveConfig,
@@ -432,8 +432,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Text(
                 employeeName,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AppTheme.textPrimary,
+                style: TextStyle(
+                  color: AppTheme.textPrimaryOf(context),
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                 ),
@@ -469,10 +469,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
 
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'Identificador único e irrepetible',
                 style: TextStyle(
-                  color: AppTheme.textTertiary,
+                  color: AppTheme.textTertiaryOf(context),
                   fontSize: 11,
                 ),
               ),
@@ -484,27 +484,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(20.0),
                 decoration: BoxDecoration(
-                  color: AppTheme.surface,
+                  color: AppTheme.surfaceOf(context),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppTheme.border),
+                  border: Border.all(color: AppTheme.borderOf(context)),
                 ),
                 child: Column(
                   children: [
-                    const Text(
+                    Text(
                       'CREDENCIAL DIGITAL QR',
                       style: TextStyle(
-                        color: AppTheme.textSecondary,
+                        color: AppTheme.textSecondaryOf(context),
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.2,
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
+                    Text(
                       'Este código QR identifica tus transacciones y ventas en el sistema Desktop.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: AppTheme.textTertiary,
+                        color: AppTheme.textTertiaryOf(context),
                         fontSize: 12,
                       ),
                     ),
@@ -547,8 +547,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       icon: const Icon(Icons.copy_rounded, size: 16),
                       label: const Text('Copiar Identificador'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: AppTheme.textPrimary,
-                        side: const BorderSide(color: AppTheme.border),
+                        foregroundColor: AppTheme.textPrimaryOf(context),
+                        side: BorderSide(color: AppTheme.borderOf(context)),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                       ),
                       onPressed: () {
@@ -572,9 +572,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 valueListenable: ThemeService.instance.themeModeNotifier,
                 builder: (context, currentTheme, _) {
                   final isDark = Theme.of(context).brightness == Brightness.dark;
-                  final cardBg = isDark ? AppTheme.surfaceElevated : AppTheme.lightSurface;
-                  final borderCol = isDark ? AppTheme.border : AppTheme.lightBorder;
-                  final secondaryText = isDark ? AppTheme.textSecondary : AppTheme.lightTextSecondary;
+                  final cardBg = isDark ? AppTheme.elevatedOf(context) : AppTheme.lightSurface;
+                  final borderCol = isDark ? AppTheme.borderOf(context) : AppTheme.lightBorder;
+                  final secondaryText = isDark ? AppTheme.textSecondaryOf(context) : AppTheme.lightTextSecondary;
 
                   return Container(
                     width: double.infinity,
@@ -603,8 +603,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ],
                         ),
                         const SizedBox(height: 12),
-                        SegmentedButton<ThemeMode>(
-                          segments: const [
+                        SizedBox(
+                          width: double.infinity,
+                          child: SegmentedButton<ThemeMode>(
+                            style: SegmentedButton.styleFrom(
+                              selectedBackgroundColor: AppTheme.primary,
+                              selectedForegroundColor: Colors.white,
+                              foregroundColor: AppTheme.textPrimaryOf(context),
+                              backgroundColor: AppTheme.bgOf(context),
+                              side: BorderSide(color: AppTheme.borderOf(context)),
+                            ),
+                            segments: const [
                             ButtonSegment<ThemeMode>(
                               value: ThemeMode.light,
                               label: Text('Claro'),
@@ -622,11 +631,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                           ],
                           selected: {currentTheme},
-                          onSelectionChanged: (Set<ThemeMode> selection) {
-                            if (selection.isNotEmpty) {
-                              ThemeService.instance.setThemeMode(selection.first);
-                            }
-                          },
+                            onSelectionChanged: (Set<ThemeMode> selection) {
+                              if (selection.isNotEmpty) {
+                                ThemeService.instance.setThemeMode(selection.first);
+                              }
+                            },
+                          ),
+                        ),
                         ),
                       ],
                     ),
@@ -641,9 +652,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16.0),
                 decoration: BoxDecoration(
-                  color: AppTheme.surfaceElevated,
+                  color: AppTheme.elevatedOf(context),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.border),
+                  border: Border.all(color: AppTheme.borderOf(context)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -651,14 +662,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Row(
+                        Row(
                           children: [
                             Icon(Icons.settings_ethernet_rounded, color: AppTheme.primary, size: 18),
                             SizedBox(width: 8),
                             Text(
                               'CONFIGURACIÓN DE RED LAN',
                               style: TextStyle(
-                                color: AppTheme.textSecondary,
+                                color: AppTheme.textSecondaryOf(context),
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 1.0,
@@ -682,8 +693,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       identity.desktopHost != null && identity.desktopHost!.isNotEmpty
                           ? 'http://${identity.desktopHost}:${identity.desktopPort ?? 43211}'
                           : 'No asignado (predeterminado: 192.168.40.13:43211)',
-                      style: const TextStyle(
-                        color: AppTheme.textPrimary,
+                      style: TextStyle(
+                        color: AppTheme.textPrimaryOf(context),
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                         fontFamily: 'Courier',
@@ -694,8 +705,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       icon: const Icon(Icons.network_check_rounded, size: 16),
                       label: const Text('Probar conexión'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: AppTheme.textPrimary,
-                        side: const BorderSide(color: AppTheme.border),
+                        foregroundColor: AppTheme.textPrimaryOf(context),
+                        side: BorderSide(color: AppTheme.borderOf(context)),
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       ),
                       onPressed: _testConnectionDirectly,
@@ -711,17 +722,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16.0),
                 decoration: BoxDecoration(
-                  color: AppTheme.surfaceElevated,
+                  color: AppTheme.elevatedOf(context),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.border),
+                  border: Border.all(color: AppTheme.borderOf(context)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'DETALLES DE LA TERMINAL',
                       style: TextStyle(
-                        color: AppTheme.textSecondary,
+                        color: AppTheme.textSecondaryOf(context),
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.0,
@@ -729,14 +740,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(height: 12),
                     _buildDetailRow('Device ID', deviceId, isMono: true),
-                    const Divider(color: AppTheme.border, height: 16),
+                    Divider(color: AppTheme.borderOf(context), height: 16),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
+                        Text(
                           'Servidor LAN',
                           style: TextStyle(
-                            color: AppTheme.textSecondary,
+                            color: AppTheme.textSecondaryOf(context),
                             fontSize: 13,
                           ),
                         ),
@@ -751,8 +762,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   identity.desktopHost != null && identity.desktopHost!.isNotEmpty
                                       ? '${identity.desktopHost}:${identity.desktopPort ?? 43211}'
                                       : 'No asignado',
-                                  style: const TextStyle(
-                                    color: AppTheme.textPrimary,
+                                  style: TextStyle(
+                                    color: AppTheme.textPrimaryOf(context),
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
                                     fontFamily: 'Courier',
@@ -766,13 +777,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                       ],
                     ),
-                    const Divider(color: AppTheme.border, height: 16),
+                    Divider(color: AppTheme.borderOf(context), height: 16),
                     _buildDetailRow(
                       'Estado LAN',
                       isOnline ? 'CONECTADO' : 'OFFLINE',
                       textColor: isOnline ? AppTheme.statusOnline : AppTheme.statusOffline,
                     ),
-                    const Divider(color: AppTheme.border, height: 16),
+                    Divider(color: AppTheme.borderOf(context), height: 16),
                     _buildDetailRow(
                       'Versión',
                       AppConstants.appVersion,
@@ -794,15 +805,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: AppTheme.textSecondary,
+          style: TextStyle(
+            color: AppTheme.textSecondaryOf(context),
             fontSize: 13,
           ),
         ),
         Text(
           value,
           style: TextStyle(
-            color: textColor ?? AppTheme.textPrimary,
+            color: textColor ?? AppTheme.textPrimaryOf(context),
             fontSize: 13,
             fontWeight: FontWeight.w600,
             fontFamily: isMono ? 'Courier' : null,

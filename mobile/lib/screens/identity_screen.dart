@@ -94,34 +94,34 @@ class _IdentityScreenState extends State<IdentityScreen> {
                 ),
               ),
               const SizedBox(height: 18),
-              const Center(
+              Center(
                 child: Text(
                   'Dispositivo vinculado',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: AppTheme.textPrimary,
+                    color: AppTheme.textPrimaryOf(context),
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
               const SizedBox(height: 10),
-              const Center(
+              Center(
                 child: Text(
                   'Este dispositivo será utilizado por:',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: AppTheme.textSecondary,
+                    color: AppTheme.textSecondaryOf(context),
                     fontSize: 14,
                   ),
                 ),
               ),
               const SizedBox(height: 36),
 
-              const Text(
+              Text(
                 'Nombre del empleado:',
                 style: TextStyle(
-                  color: AppTheme.textPrimary,
+                  color: AppTheme.textPrimaryOf(context),
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -132,15 +132,15 @@ class _IdentityScreenState extends State<IdentityScreen> {
                 controller: _nameController,
                 autofocus: true,
                 textCapitalization: TextCapitalization.words,
-                style: const TextStyle(
-                  color: AppTheme.textPrimary,
+                style: TextStyle(
+                  color: AppTheme.textPrimaryOf(context),
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
                 ),
                 decoration: InputDecoration(
                   hintText: 'Ej. Carlos Méndez',
                   errorText: _errorMessage,
-                  prefixIcon: const Icon(Icons.person_outline, color: AppTheme.textTertiary),
+                  prefixIcon: Icon(Icons.person_outline, color: AppTheme.textTertiaryOf(context)),
                 ),
                 onSubmitted: (_) => _handleConfirmIdentity(),
               ),
@@ -149,20 +149,20 @@ class _IdentityScreenState extends State<IdentityScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppTheme.surfaceElevated,
+                  color: AppTheme.elevatedOf(context),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppTheme.border),
+                  border: Border.all(color: AppTheme.borderOf(context)),
                 ),
-                child: const Row(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.info_outline, size: 16, color: AppTheme.textSecondary),
+                    Icon(Icons.info_outline, size: 16, color: AppTheme.textSecondaryOf(context)),
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Esta identidad quedará vinculada permanentemente al dispositivo para trazabilidad de ventas y auditorías. No podrá modificarse sin desvinculación administrativa.',
                         style: TextStyle(
-                          color: AppTheme.textSecondary,
+                          color: AppTheme.textSecondaryOf(context),
                           fontSize: 11,
                           height: 1.35,
                         ),

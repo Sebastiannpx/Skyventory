@@ -56,7 +56,7 @@ class CustomButton extends StatelessWidget {
         : OutlinedButton(
             onPressed: isLoading ? null : onPressed,
             style: OutlinedButton.styleFrom(
-              foregroundColor: AppTheme.textPrimary,
+              foregroundColor: AppTheme.textPrimaryOf(context),
               minimumSize: Size(isFullWidth ? double.infinity : 120, 50),
             ),
             child: child,
