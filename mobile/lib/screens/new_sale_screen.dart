@@ -468,10 +468,10 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
     );
   }
 
-  static Widget _buildLabel(String text) => Text(text,
+  Widget _buildLabel(String text) => Text(text,
       style: TextStyle(color: AppTheme.textSecondaryOf(context), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8));
 
-  static InputDecoration _inputDecoration(String hint, IconData icon) => InputDecoration(
+  InputDecoration _inputDecoration(String hint, IconData icon) => InputDecoration(
         hintText: hint,
         prefixIcon: Icon(icon, color: AppTheme.textSecondaryOf(context), size: 20),
         filled: true,

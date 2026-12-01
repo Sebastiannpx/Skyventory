@@ -318,10 +318,10 @@ class _RegisterProductScreenState extends State<RegisterProductScreen> {
     );
   }
 
-  static Widget _buildLabel(String text) => Text(text,
+  Widget _buildLabel(String text) => Text(text,
       style: TextStyle(color: AppTheme.textSecondaryOf(context), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8));
 
-  static InputDecoration _dec(String hint, IconData icon) => InputDecoration(
+  InputDecoration _dec(String hint, IconData icon) => InputDecoration(
         hintText: hint,
         prefixIcon: Icon(icon, color: AppTheme.textSecondaryOf(context), size: 20),
         filled: true,

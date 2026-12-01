@@ -64,27 +64,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _recordSampleOperation(OperationType type, String actionName) {
-    final op = PendingOperation(
-      id: 'OP-${DateTime.now().millisecondsSinceEpoch}',
-      type: type,
-      payload: {
-        'action': actionName,
-        'timestamp': DateTime.now().toIso8601String(),
-        'employee': _identity?.employeeName ?? 'Desconocido',
-        'deviceId': _identity?.deviceId ?? 'SV-UNKNOWN',
-      },
-      createdAt: DateTime.now(),
-    );
-
-    DesktopSyncService.instance.enqueueOperation(op);
-    setState(() {
-      _pendingCount = DesktopSyncService.instance.pendingCount;
-    });
-
-    _showActionFeedback(actionName);
-  }
-
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
